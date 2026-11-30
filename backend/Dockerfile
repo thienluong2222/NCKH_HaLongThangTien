@@ -38,7 +38,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app \
     PATH="/opt/venv/bin:$PATH" \
     OMP_NUM_THREADS=1 \
-    MKL_NUM_THREADS=1
+    MKL_NUM_THREADS=1 \
+    CSV_PATH=/app/artifacts/merged_data.csv
 
 WORKDIR /app
 
@@ -54,6 +55,7 @@ COPY app.py config.py constraintsDB.py history_store.py models.py services.py ./
 
 # Nhúng trực tiếp mô hình đã xuất dạng OpenVINO vào Image để chạy độc lập không cần Volume trên Hosting
 COPY weight/best_openvino_model/ /app/weight/best_openvino_model/
+COPY uploads/artifacts/merged_data.csv /app/artifacts/merged_data.csv
 
 # Khởi tạo sẵn cấu trúc thư mục uploads sạch
 RUN mkdir -p uploads/artifacts && chmod -R 755 /app
@@ -66,4 +68,5 @@ EXPOSE 5001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5001/api/health')" || exit 1
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "2", "--threads", "2", "--timeout", "300", "app:app"]
+# Sessions and history are kept in process memory.
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "--threads", "2", "--timeout", "300", "app:app"]

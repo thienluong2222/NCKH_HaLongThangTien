@@ -24,7 +24,7 @@ services:
       - HOST=0.0.0.0
       # Tối ưu: Trỏ trực tiếp vào thư mục mô hình OpenVINO đã nhúng bên trong Image
       - MODEL_PATH=/app/weight/best_openvino_model
-      - CSV_PATH=/app/uploads/artifacts/merged_data.csv
+      - CSV_PATH=/app/artifacts/merged_data.csv
       - UPLOAD_FOLDER=/app/uploads
     volumes:
       # Giữ lại Volume này để lưu giữ ảnh/video người dùng upload lên không bị mất khi restart
