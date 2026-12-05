@@ -19,6 +19,25 @@ API_KEY = os.getenv("GEMINI_API_KEY")
 # Setup logger
 logger = logging.getLogger(__name__)
 
+LABEL_ALIASES = {
+    "dan cong coung-tuoch coung-thom": "dan cong coung-touch coung-thom",
+    "dan thuyen ro niet ek": "dan thuyen ro-niet-ek",
+    "ok om bok": "ok bom boc",
+}
+
+
+def normalize_label(label):
+    key = " ".join(label.casefold().split())
+    return LABEL_ALIASES.get(key, key)
+
+
+RULE_LABELS = {
+    normalize_label(label)
+    for rules in CONSTRAINTS_DB.values()
+    for _, labels, *_ in rules
+    for label in labels
+}
+
 # ==========================================
 # PHẦN 1: YOLO PIPELINE 
 # ==========================================
@@ -37,6 +56,7 @@ class YOLOCSVPipeline:
 
         # Chuẩn hóa tên cột
         self.mapping_df.columns = self.mapping_df.columns.str.strip()
+        self.mapping_labels = self.mapping_df['SubClass'].map(normalize_label, na_action='ignore')
 
         logger.info(f"YOLO model loaded: {model_path}, CSV: {csv_path} ({len(self.mapping_df)} rows)")
 
@@ -75,10 +95,7 @@ class YOLOCSVPipeline:
             detected_class = item['class_name']
             conf = item['confidence']  # ✅ Lấy confidence tương ứng
 
-            # Tìm trong CSV (case-insensitive)
-            matches = self.mapping_df[
-                self.mapping_df['SubClass'].str.lower() == detected_class.lower()
-            ]
+            matches = self.mapping_df[self.mapping_labels == normalize_label(detected_class)]
 
             if not matches.empty:
                 for _, row in matches.iterrows():
@@ -146,9 +163,7 @@ class YOLOCSVPipeline:
         """
         Tra cứu thông tin từ SubClass
         """
-        matches = self.mapping_df[
-            self.mapping_df['SubClass'].str.lower() == subclass_name.lower()
-        ]
+        matches = self.mapping_df[self.mapping_labels == normalize_label(subclass_name)]
 
         if matches.empty:
             return None
@@ -260,9 +275,7 @@ class YOLOCSVPipeline:
                         xyxy = box.xyxy[0].cpu().numpy()  # [x1, y1, x2, y2]
 
                         # Map với CSV
-                        matches = self.mapping_df[
-                            self.mapping_df['SubClass'].str.lower() == class_name.lower()
-                        ]
+                        matches = self.mapping_df[self.mapping_labels == normalize_label(class_name)]
 
                         if not matches.empty:
                             row = matches.iloc[0]
@@ -673,7 +686,7 @@ class YOLOCSVPipeline:
 
                 subclass_groups = {}
                 for d in raw_dets:
-                    if d.get('mapped'):
+                    if d['mapped'] or normalize_label(d['label']) in RULE_LABELS:
                         lbl = d['label']
                         if lbl not in subclass_groups:
                             subclass_groups[lbl] = {'confs': [], 'boxes': []}
@@ -712,7 +725,7 @@ class YOLOCSVPipeline:
 
         subclass_groups = {}
         for d in raw_dets:
-            if d.get('mapped'):
+            if d['mapped'] or normalize_label(d['label']) in RULE_LABELS:
                 lbl = d['label']
                 if lbl not in subclass_groups:
                     subclass_groups[lbl] = {'confs': [], 'boxes': []}
@@ -831,15 +844,17 @@ class BayesianFestivalClassifier:
         by_subclass = defaultdict(list)
         by_frame = defaultdict(list)
         for d in detections:
-            by_subclass[d.subclass].append(d)
+            by_subclass[normalize_label(d.subclass)].append(d)
             by_frame[d.frame_id].append(d)
         return by_subclass, by_frame
 
     def _check_is_on(self, top_sub, bot_sub, by_subclass, by_frame):
-        relevant_frames = set(d.frame_id for d in by_subclass[top_sub]) & set(d.frame_id for d in by_subclass[bot_sub])
+        relevant_frames = {d.frame_id for d in by_subclass.get(top_sub, ())} & {
+            d.frame_id for d in by_subclass.get(bot_sub, ())
+        }
         for fid in relevant_frames:
-            tops = [d for d in by_frame[fid] if d.subclass == top_sub]
-            bots = [d for d in by_frame[fid] if d.subclass == bot_sub]
+            tops = [d for d in by_frame[fid] if normalize_label(d.subclass) == top_sub]
+            bots = [d for d in by_frame[fid] if normalize_label(d.subclass) == bot_sub]
             for t in tops:
                 for b in bots:
                     for box_t in t.bboxs:
@@ -853,12 +868,13 @@ class BayesianFestivalClassifier:
 
     def check_constraints(self, rule, by_subclass, by_frame):
         ctype, params, is_hard, weight, threshold = rule
+        params = [normalize_label(param) for param in params]
         satisfied = False
         if ctype == "is_presence":
             satisfied = len([p for p in params if p not in by_subclass]) == 0
         elif ctype == "is_presence_in_frame":
             for fid, dets in by_frame.items():
-                subs = {d.subclass for d in dets}
+                subs = {normalize_label(d.subclass) for d in dets}
                 if all(p in subs for p in params):
                     satisfied = True; break
         elif ctype == "at_least":
@@ -866,7 +882,7 @@ class BayesianFestivalClassifier:
             satisfied = total >= (threshold or 1)
         elif ctype == "at_least_in_frame":
             for fid, dets in by_frame.items():
-                cnt = sum(d.count for d in dets if d.subclass in params)
+                cnt = sum(d.count for d in dets if normalize_label(d.subclass) in params)
                 if cnt >= (threshold or 1):
                     satisfied = True; break
         elif ctype == "confidence_min":
@@ -1385,6 +1401,7 @@ Hãy sinh câu hỏi:
         (Có thưởng có phạt).
         """
         final_logits = festival_logits.copy()
+        parsed_answer = {normalize_label(label): value for label, value in parsed_answer.items()}
         
         #print("\nCập nhật điểm dựa trên câu trả lời...")
         
@@ -1400,6 +1417,7 @@ Hãy sinh câu hỏi:
                 # Đơn giản hóa: Nếu bất kỳ param nào trong rule được nhắc tới
                 
                 for param in params:
+                    param = normalize_label(param)
                     if param in parsed_answer:
                         data = parsed_answer[param]
                         status = data.get("status")
@@ -1442,5 +1460,5 @@ Hãy sinh câu hỏi:
 
 if __name__ == "__main__":
     # Test
-    model = YOLOCSVPipeline(model_path='./weight/best.pt', csv_path="./uploads/artifacts/merged_data.csv")
+    model = YOLOCSVPipeline(model_path='./weight/best_openvino_model/', csv_path="./uploads/artifacts/merged_data.csv")
     logger.info(model.process_video("/Users/thien/Downloads/Zalo/nghinh ong 2.mp4", confidence_threshold=0.5))

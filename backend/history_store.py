@@ -1,4 +1,5 @@
 from typing import Dict, List, Optional
+from threading import Lock
 from models import AnalysisHistory
 import logging
 
@@ -19,6 +20,7 @@ class HistoryStore:
             max_records: Số lượng records tối đa lưu trữ (tránh memory leak)
         """
         self._store: Dict[str, AnalysisHistory] = {}
+        self._lock = Lock()
         self._max_records = max_records
         logger.info(f"HistoryStore khởi tạo với max_records={max_records}")
     
@@ -32,14 +34,13 @@ class HistoryStore:
         Returns:
             ID của record đã lưu
         """
-        # Xóa record cũ nhất nếu vượt quá giới hạn
-        if len(self._store) >= self._max_records:
-            oldest_id = min(self._store.keys(), 
-                        key=lambda k: self._store[k].timestamp)
-            del self._store[oldest_id]
-            logger.info(f"Đã xóa record cũ nhất: {oldest_id}")
-        
-        self._store[history.id] = history
+        with self._lock:
+            # Chỉ loại record cũ nhất khi thêm một ID mới vào kho đã đầy.
+            if history.id not in self._store and len(self._store) >= self._max_records:
+                oldest_id = min(self._store, key=lambda key: self._store[key].timestamp)
+                del self._store[oldest_id]
+                logger.info(f"Đã xóa record cũ nhất: {oldest_id}")
+            self._store[history.id] = history
         logger.info(f"Đã lưu history: {history.id} ({history.filename})")
         return history.id
     
@@ -53,7 +54,8 @@ class HistoryStore:
         Returns:
             AnalysisHistory hoặc None nếu không tìm thấy
         """
-        return self._store.get(history_id)
+        with self._lock:
+            return self._store.get(history_id)
     
     def get_all(self, limit: int = 50, offset: int = 0) -> List[AnalysisHistory]:
         """
@@ -66,11 +68,9 @@ class HistoryStore:
         Returns:
             List các AnalysisHistory
         """
-        sorted_records = sorted(
-            self._store.values(),
-            key=lambda x: x.timestamp,
-            reverse=True
-        )
+        with self._lock:
+            records = list(self._store.values())
+        sorted_records = sorted(records, key=lambda record: record.timestamp, reverse=True)
         return sorted_records[offset:offset + limit]
     
     def delete(self, history_id: str) -> bool:
@@ -83,8 +83,9 @@ class HistoryStore:
         Returns:
             True nếu xóa thành công, False nếu không tìm thấy
         """
-        if history_id in self._store:
-            del self._store[history_id]
+        with self._lock:
+            removed = self._store.pop(history_id, None)
+        if removed is not None:
             logger.info(f"Đã xóa history: {history_id}")
             return True
         return False
@@ -96,8 +97,9 @@ class HistoryStore:
         Returns:
             Số lượng records đã xóa
         """
-        count = len(self._store)
-        self._store.clear()
+        with self._lock:
+            count = len(self._store)
+            self._store.clear()
         logger.info(f"Đã xóa tất cả {count} records")
         return count
     
@@ -112,15 +114,17 @@ class HistoryStore:
         Returns:
             True nếu cập nhật thành công
         """
-        if history_id in self._store:
+        with self._lock:
+            if history_id not in self._store:
+                return False
             self._store[history_id] = history
-            logger.info(f"Đã cập nhật history: {history_id}")
-            return True
-        return False
+        logger.info(f"Đã cập nhật history: {history_id}")
+        return True
     
     def count(self) -> int:
         """Đếm số lượng records"""
-        return len(self._store)
+        with self._lock:
+            return len(self._store)
 
 
 # Singleton instance

@@ -6,6 +6,7 @@ import logging
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from functools import wraps
+from threading import Lock
 
 from services import YOLOCSVPipeline, BayesianFestivalClassifier, sigmoid
 from constraintsDB import CONSTRAINTS_DB, SUBCLASS_TO_FESTIVAL
@@ -49,33 +50,6 @@ os.makedirs(Config.UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(USER_UPLOADS_FOLDER, exist_ok=True)
 
 
-def cleanup_uploads_on_startup():
-    """
-    Xóa tất cả file trong thư mục uploads/user_uploads khi server khởi động.
-    """
-    deleted_count = 0
-    
-    try:
-        for item in os.listdir(USER_UPLOADS_FOLDER):
-            item_path = os.path.join(USER_UPLOADS_FOLDER, item)
-                
-            # Xóa file
-            if os.path.isfile(item_path):
-                os.remove(item_path)
-                deleted_count += 1
-                
-        if deleted_count > 0:
-            logger.info(f"🧹 Startup cleanup: Đã xóa {deleted_count} file cũ trong uploads/user_uploads/")
-        else:
-            logger.info("🧹 Startup cleanup: Không có file cũ cần xóa")
-            
-    except Exception as e:
-        logger.error(f"❌ Lỗi cleanup uploads: {e}")
-
-
-# Chạy cleanup khi khởi động
-cleanup_uploads_on_startup()
-
 # ==========================================
 # KHỞI TẠO SERVICES
 # ==========================================
@@ -98,6 +72,7 @@ except Exception as e:
 
 # In-memory storage cho sessions đang xử lý
 ACTIVE_SESSIONS = {}
+SESSIONS_LOCK = Lock()
 
 # Session timeout (seconds) - 30 phút
 SESSION_TIMEOUT = 30 * 60
@@ -127,25 +102,66 @@ def cleanup_file(file_path: str):
         logger.warning(f"⚠️ Không thể xóa file {file_path}: {e}")
 
 
-def cleanup_expired_sessions():
-    """Xóa các session hết hạn và file liên quan"""
-    current_time = datetime.now()
-    expired_ids = []
-    
-    for req_id, session_data in ACTIVE_SESSIONS.items():
-        created_at = session_data.get('created_at')
-        if created_at:
-            elapsed = (current_time - created_at).total_seconds()
-            if elapsed > SESSION_TIMEOUT:
-                expired_ids.append(req_id)
-    
-    for req_id in expired_ids:
+def session_snapshot():
+    with SESSIONS_LOCK:
+        return list(ACTIVE_SESSIONS.items())
+
+
+def remove_session(req_id):
+    with SESSIONS_LOCK:
         session_data = ACTIVE_SESSIONS.pop(req_id, None)
-        if session_data:
-            cleanup_file(session_data.get('file_path'))
-            logger.info(f"🧹 Đã cleanup session hết hạn: {req_id}")
-    
-    return len(expired_ids)
+    if session_data:
+        cleanup_file(session_data.get('file_path'))
+    return session_data is not None
+
+
+def session_expired(session_data, now):
+    return (now - session_data['created_at']).total_seconds() >= SESSION_TIMEOUT
+
+
+def cleanup_expired_sessions():
+    """Xóa các session hết hạn và file liên quan."""
+    now = datetime.now()
+    cleaned = 0
+    for req_id, session_data in session_snapshot():
+        if not session_expired(session_data, now) or not session_data['lock'].acquire(blocking=False):
+            continue
+        try:
+            if remove_session(req_id):
+                cleaned += 1
+                logger.info(f"🧹 Đã cleanup session hết hạn: {req_id}")
+        finally:
+            session_data['lock'].release()
+    return cleaned
+
+
+def with_active_session(f):
+    @wraps(f)
+    def wrapped():
+        data = request.get_json()
+        if not data:
+            return jsonify({'error': 'Thiếu request body', 'code': 'NO_BODY'}), 400
+        if not isinstance(data, dict):
+            return jsonify({'error': 'Request body phải là JSON object', 'code': 'NO_BODY'}), 400
+
+        cleanup_expired_sessions()
+        req_id = data.get('request_id')
+        with SESSIONS_LOCK:
+            session_data = ACTIVE_SESSIONS.get(req_id) if isinstance(req_id, str) else None
+        if session_data is not None:
+            with session_data['lock']:
+                with SESSIONS_LOCK:
+                    still_active = ACTIVE_SESSIONS.get(req_id) is session_data
+                if still_active and not session_expired(session_data, datetime.now()):
+                    return f(data, req_id, session_data)
+                if still_active:
+                    remove_session(req_id)
+
+        return jsonify({
+            'error': 'Request ID không hợp lệ hoặc đã hết hạn',
+            'code': 'INVALID_REQUEST_ID'
+        }), 400
+    return wrapped
 
 
 def get_file_type(filename: str) -> str:
@@ -252,6 +268,7 @@ def analyze_media():
         - Nếu cần hỏi thêm: question, candidates_preliminary, request_id
         - Nếu hoàn thành: result, probabilities, top_3_constraints
     """
+    cleanup_expired_sessions()
     if 'file' not in request.files:
         return jsonify({'error': 'Không có file', 'code': 'NO_FILE'}), 400
 
@@ -274,12 +291,10 @@ def analyze_media():
     filename = secure_filename(media_file.filename)
     unique_filename = f"{uuid.uuid4().hex[:8]}_{filename}"
     file_path = os.path.join(USER_UPLOADS_FOLDER, unique_filename)
-    media_file.save(file_path)
-    
-    file_emoji = "🖼️" if file_type == 'image' else "📹"
-    logger.info(f"{file_emoji} Đã lưu {file_type}: {unique_filename}")
 
     try:
+        media_file.save(file_path)
+        logger.info(f"Đã lưu {file_type}: {unique_filename}")
         # Step 1: YOLO Detection (tùy loại file)
         logger.info(f"🔍 Bắt đầu YOLO detection cho {file_type}...")
         
@@ -345,7 +360,7 @@ def analyze_media():
             req_id = history.id
             
             # Lưu session để xử lý tiếp (bao gồm tất cả câu hỏi)
-            ACTIVE_SESSIONS[req_id] = {
+            session_data = {
                 "logits": logits,
                 "unsatisfied": unsatisfied,
                 "satisfied": satisfied,
@@ -359,12 +374,15 @@ def analyze_media():
                 "file_path": file_path,
                 "file_type": file_type,
                 "history": history,
-                "created_at": datetime.now()  # Để tracking timeout
+                "created_at": datetime.now(),
+                "lock": Lock()
             }
             
             # Update history status
             history.status = "needs_clarification"
             history_store.save(history)
+            with SESSIONS_LOCK:
+                ACTIVE_SESSIONS[req_id] = session_data
             
             return jsonify({
                 "status": "needs_clarification",
@@ -412,8 +430,7 @@ def analyze_media():
     except Exception as e:
         logger.error(f"Lỗi xử lý {file_type}: {str(e)}", exc_info=True)
         # Cleanup file khi có lỗi
-        if 'file_path' in locals():
-            cleanup_file(file_path)
+        cleanup_file(file_path)
         return jsonify({
             'error': f'Lỗi xử lý file: {str(e)}',
             'code': 'PROCESSING_ERROR'
@@ -437,7 +454,8 @@ def analyze_media():
 
 @app.route('/api/answer', methods=['POST'])
 @require_services
-def submit_answer():
+@with_active_session
+def submit_answer(data, req_id, session_data):
     """
     Gửi câu trả lời cho câu hỏi làm rõ
     ---
@@ -445,29 +463,15 @@ def submit_answer():
         - request_id: ID của phiên phân tích
         - answer: Câu trả lời của user
     """
-    data = request.json
-    if not data:
-        return jsonify({'error': 'Thiếu request body', 'code': 'NO_BODY'}), 400
-
-    req_id = data.get('request_id')
     user_answer = data.get('answer', '')
-
-    # Validate answer length
-    if isinstance(user_answer, str):
-        user_answer = user_answer.strip()
-        if len(user_answer) > 5000:
-            return jsonify({'error': 'Câu trả lời quá dài (tối đa 5000 ký tự)', 'code': 'ANSWER_TOO_LONG'}), 400
-
-    if not req_id or req_id not in ACTIVE_SESSIONS:
-        return jsonify({
-            'error': 'Request ID không hợp lệ hoặc đã hết hạn',
-            'code': 'INVALID_REQUEST_ID'
-        }), 400
-    
+    if not isinstance(user_answer, str):
+        return jsonify({'error': 'Câu trả lời phải là chuỗi văn bản', 'code': 'INVALID_ANSWER'}), 400
+    user_answer = user_answer.strip()
+    if len(user_answer) > 5000:
+        return jsonify({'error': 'Câu trả lời quá dài (tối đa 5000 ký tự)', 'code': 'ANSWER_TOO_LONG'}), 400
     if not user_answer:
         return jsonify({'error': 'Câu trả lời không được để trống', 'code': 'EMPTY_ANSWER'}), 400
 
-    session_data = ACTIVE_SESSIONS[req_id]
     logits = session_data['logits']
     unsatisfied = session_data['unsatisfied']
     satisfied = session_data['satisfied']
@@ -511,7 +515,7 @@ def submit_answer():
             logger.info(f"Tiếp tục với câu hỏi {next_turn}/{len(all_questions)}")
             
             # Cập nhật session
-            ACTIVE_SESSIONS[req_id].update({
+            session_data.update({
                 "logits": final_logits,
                 "current_turn": next_turn,
                 "qa_package": {
@@ -566,9 +570,7 @@ def submit_answer():
         history_store.update(history.id, history)
         
         # Xóa session và cleanup file
-        file_path = session_data.get('file_path')
-        del ACTIVE_SESSIONS[req_id]
-        cleanup_file(file_path)
+        remove_session(req_id)
         logger.info(f"Hoàn thành phân tích sau {current_turn} lượt: {winners}")
         
         return jsonify({
@@ -592,7 +594,8 @@ def submit_answer():
 
 @app.route('/api/skip', methods=['POST'])
 @require_services
-def skip_questions():
+@with_active_session
+def skip_questions(_data, req_id, session_data):
     """
     Bỏ qua câu hỏi và kết thúc phân tích ngay với kết quả hiện tại
     ---
@@ -601,19 +604,6 @@ def skip_questions():
     Returns:
         - Kết quả phân tích dựa trên logits hiện tại
     """
-    data = request.json
-    if not data:
-        return jsonify({'error': 'Thiếu request body', 'code': 'NO_BODY'}), 400
-        
-    req_id = data.get('request_id')
-
-    if not req_id or req_id not in ACTIVE_SESSIONS:
-        return jsonify({
-            'error': 'Request ID không hợp lệ hoặc đã hết hạn',
-            'code': 'INVALID_REQUEST_ID'
-        }), 400
-
-    session_data = ACTIVE_SESSIONS[req_id]
     logits = session_data['logits']
     satisfied = session_data['satisfied']
     unsatisfied = session_data['unsatisfied']
@@ -643,9 +633,7 @@ def skip_questions():
         history_store.update(history.id, history)
         
         # Cleanup session và file
-        file_path = session_data.get('file_path')
-        del ACTIVE_SESSIONS[req_id]
-        cleanup_file(file_path)
+        remove_session(req_id)
         logger.info(f"Kết thúc sớm - Kết quả: {winners}")
         
         return jsonify({
@@ -695,16 +683,9 @@ def delete_all_sessions():
     """
     try:
         deleted_count = 0
-        session_ids = list(ACTIVE_SESSIONS.keys())
-        
-        for req_id in session_ids:
-            session_data = ACTIVE_SESSIONS.pop(req_id, None)
-            if session_data:
-                # Cleanup file nếu có
-                file_path = session_data.get('file_path')
-                if file_path:
-                    cleanup_file(file_path)
-                deleted_count += 1
+        for req_id, session_data in session_snapshot():
+            with session_data['lock']:
+                deleted_count += remove_session(req_id)
         
         logger.info(f"🗑️ Đã xóa toàn bộ {deleted_count} sessions")
         
@@ -731,10 +712,11 @@ def list_sessions():
     Returns:
         - Danh sách sessions với thông tin cơ bản
     """
+    cleanup_expired_sessions()
     sessions = []
     current_time = datetime.now()
     
-    for req_id, data in ACTIVE_SESSIONS.items():
+    for req_id, data in session_snapshot():
         created_at = data.get('created_at', current_time)
         age_seconds = (current_time - created_at).total_seconds()
         
@@ -744,7 +726,7 @@ def list_sessions():
             "age_seconds": int(age_seconds),
             "file_path": data.get('file_path', ''),
             "current_turn": data.get('current_turn', 0),
-            "has_detections": len(data.get('all_detections', [])) > 0
+            "has_detections": bool(data['history'].detected_objects)
         })
     
     return jsonify({
