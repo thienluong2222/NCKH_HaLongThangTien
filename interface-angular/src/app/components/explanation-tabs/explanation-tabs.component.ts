@@ -528,7 +528,7 @@ export class ExplanationTabsComponent implements AfterViewInit, OnDestroy {
   }
 
   private renderChart() {
-    if (!this.chartContainer?.nativeElement) return;
+    if (!this.chartContainer?.nativeElement || typeof Plotly === 'undefined') return;
     
     const results = this.festivalService.results();
     

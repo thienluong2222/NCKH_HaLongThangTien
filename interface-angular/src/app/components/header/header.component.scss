@@ -119,26 +119,50 @@
     gap: 1rem;
   }
 
-  .logo-mark {
-    .logo-icon-wrapper {
-      position: relative;
-      width: 52px;
-      height: 52px;
+  .institution-logos {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
 
-      .logo-svg {
-        width: 100%;
-        height: 100%;
-        animation: rotateSlow 20s linear infinite;
-      }
+    .inst-logo-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 5px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
 
-      .logo-emoji {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        font-size: 1.5rem;
-        filter: drop-shadow(0 2px 8px rgba(212, 168, 83, 0.4));
+      &:hover {
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(212, 168, 83, 0.5);
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 6px 20px rgba(212, 168, 83, 0.25);
       }
+    }
+
+    .inst-logo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+    }
+
+    .logo-divider {
+      width: 1px;
+      height: 32px;
+      background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(212, 168, 83, 0.6),
+        transparent
+      );
     }
   }
 
@@ -684,12 +708,18 @@
       gap: 0.625rem;
     }
 
-    .logo-mark .logo-icon-wrapper {
-      width: 40px;
-      height: 40px;
+    .institution-logos {
+      gap: 0.5rem;
 
-      .logo-emoji {
-        font-size: 1.2rem;
+      .inst-logo-link {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        padding: 3px;
+      }
+
+      .logo-divider {
+        height: 24px;
       }
     }
 
