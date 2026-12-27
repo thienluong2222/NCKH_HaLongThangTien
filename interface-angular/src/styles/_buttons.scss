@@ -1,0 +1,196 @@
+@use 'mixins' as *;
+
+.button {
+  --ring: var(--blue);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.75rem; // 44px touch target
+  padding: var(--space-2) 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform var(--time-press) var(--ease-out),
+    background-color var(--time-fast) ease,
+    border-color var(--time-fast) ease;
+
+  // On hover the light-blue stripe of the brand runs in from the left; it leaves on the right.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: auto -1.5px -1.5px;
+    block-size: 4px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--sky);
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform var(--time-base) var(--ease-out);
+  }
+
+  // Letting go sends a ring outwards.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    border: 2px solid var(--ring);
+    border-radius: calc(var(--radius) + 2px);
+    opacity: 0;
+    transform: scale(1.07, 1.32);
+    transition:
+      opacity 420ms ease,
+      transform 420ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  @include hover {
+    &::before {
+      transform: none;
+      transform-origin: 0 50%;
+    }
+  }
+
+  @include press {
+    transform: scale(0.97);
+
+    &::after {
+      opacity: 0.8;
+      transform: none;
+      transition-duration: 0ms;
+    }
+  }
+
+  // aria-disabled keeps keyboard focus on the button while the server works.
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: progress;
+    opacity: 0.6;
+    transform: none;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.button--primary {
+  --ground: var(--blue);
+  --ground-hovered: var(--blue-deep);
+  background: var(--ground);
+  color: #fff;
+
+  &:not(:disabled, [aria-disabled='true']) {
+    @include hover {
+      background: var(--ground-hovered);
+    }
+  }
+
+  .on-blue & {
+    --ring: #fff;
+    --ground: #fff;
+    --ground-hovered: var(--paper);
+    color: var(--blue-deep);
+  }
+}
+
+.button--quiet {
+  border-color: var(--control);
+  background: transparent;
+
+  &:not(:disabled) {
+    @include hover {
+      border-color: var(--blue);
+      background: rgb(31 92 169 / 9%);
+    }
+  }
+
+  .on-blue & {
+    --ring: #fff;
+    border-color: rgb(255 255 255 / 70%);
+
+    @include hover {
+      border-color: #fff;
+      background: rgb(255 255 255 / 14%);
+    }
+  }
+}
+
+// The one action of a blue band.
+.button--on-blue {
+  --ring: #fff;
+  min-block-size: 3.5rem;
+  padding: 0.9375rem 1.875rem 1rem;
+  background: #fff;
+  color: var(--blue-deep);
+  font-size: 1.1875rem;
+
+  @include hover {
+    background: var(--paper);
+  }
+}
+
+// A round button that only holds an icon.
+.button--round {
+  inline-size: 3rem;
+  block-size: 3rem;
+  padding: 0;
+  border-radius: 50%;
+
+  &::before {
+    display: none;
+  }
+
+  &::after {
+    border-radius: 50%;
+    transform: scale(1.35);
+  }
+}
+
+// A link that stands on its own. On hover its line is drawn again, from the left.
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--blue);
+  font-weight: 600;
+  text-decoration: none;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.45rem;
+    block-size: 2px;
+    background: currentColor;
+  }
+
+  &::before {
+    opacity: 0.35;
+  }
+
+  &::after {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+    transition: transform var(--time-base) var(--ease-out);
+  }
+
+  @include hover {
+    &::after {
+      transform: none;
+      transform-origin: 0 50%;
+    }
+  }
+
+  .on-blue & {
+    color: #fff;
+  }
+}

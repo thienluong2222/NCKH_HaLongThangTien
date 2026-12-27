@@ -1,0 +1,38 @@
+<section class="market" aria-labelledby="market-title">
+  <div class="page columns">
+    <div class="column">
+      <div class="text">
+        <h2 id="market-title" class="section-title title" appArrive="rise">{{ 'landing.marketTitle' | translate }}</h2>
+        <p class="lead" appArrive="rise">{{ 'landing.marketLead' | translate }}</p>
+        <p appArrive="rise">{{ 'landing.marketText' | translate }}</p>
+      </div>
+      <figure class="boat" appArrive="hoist">
+        <app-picture class="framed boat__picture" [picture]="pictures.bananaBoat" sizes="(min-width: 60rem) 42vw, 67vw" />
+        <figcaption class="goods boat__goods">{{ 'landing.marketBananas' | translate }}</figcaption>
+      </figure>
+      <p class="credits"><app-photo-credit [photo]="photos" /></p>
+    </div>
+
+    <div class="column column--second drift">
+      <ng-container *ngTemplateOutlet="pole; context: { $implicit: 0 }" />
+      <ng-container *ngTemplateOutlet="pole; context: { $implicit: 2 }" />
+    </div>
+
+    <div class="column column--third drift">
+      <ng-container *ngTemplateOutlet="pole; context: { $implicit: 1 }" />
+      <figure class="above" appArrive="hoist">
+        <app-picture class="framed above__picture" [picture]="pictures.marketFromAbove" sizes="(min-width: 60rem) 45vw, 90vw" />
+        <figcaption class="goods">{{ 'landing.marketAbove' | translate }}</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="dawn"><app-picture class="dawn__picture" [picture]="pictures.dawnMarket" [decorative]="true" sizes="(min-width: 42rem) 110vw, 90vw" /></div>
+</section>
+
+<ng-template #pole let-index>
+  <figure class="pole" [class]="'pole--' + index" appArrive="hoist">
+    <app-picture class="framed pole__picture" [picture]="poles[index].picture" sizes="(min-width: 60rem) 28vw, 45vw" />
+    <figcaption class="goods">{{ i18n.pick(poles[index].goods) }}</figcaption>
+  </figure>
+</ng-template>

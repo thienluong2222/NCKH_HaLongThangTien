@@ -1,0 +1,152 @@
+@use 'mixins' as *;
+
+// Arriving: once, when something scrolls into view. ArriveDirective puts "waiting" on whatever is still below the
+// window when the page opens, so nothing that is already on screen ever hides.
+.arrive {
+  transition:
+    opacity 560ms ease var(--delay, 0ms),
+    transform 820ms var(--ease-out) var(--delay, 0ms);
+}
+
+.arrive--rise.waiting {
+  opacity: 0;
+  transform: translateY(2.25rem);
+}
+
+.arrive--left.waiting {
+  opacity: 0;
+  transform: translateX(-4rem);
+}
+
+.arrive--right.waiting {
+  opacity: 0;
+  transform: translateX(4rem);
+}
+
+// The first child, a picture, is hoisted up like the goods on a pole.
+.arrive--hoist > :first-child {
+  clip-path: inset(0);
+  transition: clip-path 1100ms var(--ease-in-out) var(--delay, 0ms);
+}
+
+// One line stays uncovered: browsers do not fetch a lazy picture ahead of time when nothing of it would show.
+.arrive--hoist.waiting > :first-child {
+  clip-path: inset(calc(100% - 1px) 0 0);
+}
+
+// The children one after another. The gaps shrink, so a list comes in as one wave.
+.arrive--each > * {
+  transition:
+    opacity 460ms ease,
+    transform 640ms var(--ease-out);
+
+  @each $n, $delay in (2: 70, 3: 130, 4: 180, 5: 220, 6: 250, 7: 270) {
+    &:nth-child(#{$n}) {
+      transition-delay: #{$delay}ms;
+    }
+  }
+
+  &:nth-child(n + 8) {
+    transition-delay: 285ms;
+  }
+}
+
+.arrive--each.waiting > * {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
+// On paper nothing scrolls, so nothing can wait for its turn.
+@media print {
+  .waiting,
+  .waiting > * {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
+  }
+}
+
+// Things at different distances pass at different speeds. --drift is how far one moves while it crosses the window.
+.drift {
+  @include scroll-linked {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(var(--drift));
+  }
+
+  to {
+    transform: translateY(calc(-1 * var(--drift)));
+  }
+}
+
+// How far a picture of the gallery has opened, from 0 to 1: by scrolling, and by pointing at it.
+// A browser can only move a number that is registered here.
+@property --open {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --pointed {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+// A change of page slides the way of the tabs: to the right-hand tab, the new page comes from the right.
+// app.config.ts sets data-way.
+html {
+  --way: 0;
+
+  &[data-way='forward'] {
+    --way: 1;
+  }
+
+  &[data-way='back'] {
+    --way: -1;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--way) * -2rem));
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--way) * 3.5rem));
+  }
+}
+
+::view-transition-old(root) {
+  animation: page-out 160ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 320ms var(--ease-out) both;
+}
+
+// The filter of the library: only the cards move.
+html[data-way='stay']::view-transition-old(root),
+html[data-way='stay']::view-transition-new(root) {
+  animation: none;
+}
+
+// The opened picture travels from the library to its record, and a card to its new place, under the header.
+::view-transition-group(*) {
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-in-out);
+}
+
+// Everything can be clicked while the page is still moving.
+::view-transition {
+  pointer-events: none;
+}

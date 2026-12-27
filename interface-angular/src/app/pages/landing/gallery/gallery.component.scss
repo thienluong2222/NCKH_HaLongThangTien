@@ -1,0 +1,295 @@
+@use '../../../../styles/mixins' as *;
+
+.gallery {
+  --high: 22rem; // height of the pictures
+  --name-line: var(--sky);
+  background: var(--blue-deep);
+}
+
+.pin {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: clamp(1.5rem, 3.4svh, 2.25rem);
+  padding-block: clamp(4rem, 9vw, 6rem);
+}
+
+// The colours of the record that is on.
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--blue-deep);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(15 47 97 / 72%), rgb(13 33 56 / 62%));
+  }
+}
+
+.glow__one {
+  --glow: 0;
+  z-index: auto;
+  transition: opacity 700ms ease;
+}
+
+.glow__one--on {
+  --glow: 0.85;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3) clamp(1.5rem, 4vw, 4rem);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.head__text {
+  max-inline-size: 30rem;
+}
+
+.moves {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.moves__button {
+  --ring: #fff;
+  border-color: rgb(255 255 255 / 60%);
+  background: transparent;
+  color: #fff;
+
+  @include hover {
+    background: #fff;
+    color: var(--blue-deep);
+  }
+
+  &[aria-disabled='true'] {
+    background: transparent;
+    color: #fff;
+    cursor: default;
+    opacity: 0.4;
+  }
+}
+
+.strip {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none; // the line below shows where you are
+
+  @media (hover: hover) and (pointer: fine) {
+    cursor: grab;
+  }
+}
+
+.strip--held {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+
+  a {
+    cursor: inherit;
+  }
+}
+
+.cards {
+  position: relative; // offsetLeft of a card counts from here
+  display: flex;
+  gap: clamp(1rem, 2vw, 1.75rem);
+  inline-size: max-content;
+  padding-inline: var(--edge);
+}
+
+.card {
+  --wide: min(78vw, 20rem);
+  flex: none;
+  inline-size: var(--wide);
+  scroll-snap-align: start;
+
+  @media (min-width: 60rem) {
+    --wide: calc(var(--high) * 4 / 3);
+  }
+}
+
+.card--tall {
+  @media (min-width: 60rem) {
+    --wide: calc(var(--high) * 3 / 4);
+  }
+}
+
+.card__link {
+  display: grid;
+}
+
+.card__picture {
+  block-size: var(--high);
+
+  // Opens from a diamond while the card comes in, and at once under the mouse.
+  // 1.2 times the height is enough in every direction to uncover the corners of a wide picture.
+  @include scroll-linked {
+    --reach: calc(var(--high) * (0.3 + 0.9 * max(var(--open), var(--pointed))));
+    clip-path: polygon(
+      50% calc(50% - var(--reach)),
+      calc(50% + var(--reach)) 50%,
+      50% calc(50% + var(--reach)),
+      calc(50% - var(--reach)) 50%
+    );
+    transition: --pointed 320ms var(--ease-out);
+    animation: open-diamond linear both;
+    animation-timeline: view(inline);
+    animation-range: entry 0% entry 85%;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .card__link:hover & {
+      --pointed: 1;
+    }
+  }
+
+  .card__link:focus-visible & {
+    --pointed: 1;
+    transition: none;
+  }
+}
+
+@keyframes open-diamond {
+  from {
+    --open: 0;
+  }
+}
+
+// White words on it, so it is blue before its picture is there.
+.card__picture--all {
+  background: var(--blue);
+}
+
+.card__photo {
+  block-size: 100%;
+}
+
+// What it is about, sliding up over the lower part of the picture. The text stays inside the corners of the viewfinder.
+.card__summary {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1rem 1.625rem 1.5rem;
+  background: rgb(13 33 56 / 88%);
+  color: #fff;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  transform: translateY(101%);
+  transition: transform 280ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    .card__link:hover & {
+      transform: none;
+    }
+  }
+
+  .card__link:focus-visible & {
+    transform: none;
+    transition: none;
+  }
+}
+
+.card__name {
+  margin-block-start: 0.85rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.card__kind {
+  color: var(--on-blue);
+  font-size: var(--text-sm);
+}
+
+.card__all {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: end;
+  padding: 1.5rem;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.line {
+  display: block;
+  block-size: 3px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 25%);
+}
+
+.line__done {
+  display: block;
+  block-size: 100%;
+  background: var(--sky);
+  transform: scaleX(0.04);
+  transform-origin: 0 50%;
+}
+
+// Wide screens: the section is as tall as the strip is long, and stays in place while the strip goes by.
+// gallery.component.ts sets the class, --distance (how far the strip moves) and --at (where each card starts).
+.gallery--pinned {
+  --high: clamp(15rem, calc(100svh - var(--head) - 23rem), 40rem);
+  --speed: 1.5;
+  block-size: calc(100svh - var(--head) + var(--distance, 0px) / var(--speed));
+  view-timeline: --gallery block;
+  view-timeline-inset: var(--head) 0;
+
+  .pin {
+    position: sticky;
+    inset-block-start: var(--head);
+    block-size: calc(100svh - var(--head));
+    padding-block: 0;
+  }
+
+  .strip {
+    overflow: visible;
+  }
+
+  .cards {
+    animation: slide linear both;
+    animation-timeline: --gallery;
+    animation-range: contain 0% contain 100%;
+  }
+
+  // From the moment a card comes in on the right until it is well on its way, or until the strip is at its end.
+  .card__picture {
+    animation-timeline: --gallery;
+    animation-range: contain calc((var(--at, 0px) - 98vw) / var(--speed)) contain
+      calc(min(var(--at, 0px) - 56vw, var(--distance, 0px)) / var(--speed));
+  }
+
+  .line__done {
+    animation: fill linear both;
+    animation-timeline: --gallery;
+    animation-range: contain 0% contain 100%;
+  }
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(calc(-1 * var(--distance, 0px)));
+  }
+}
+
+@keyframes fill {
+  to {
+    transform: none;
+  }
+}

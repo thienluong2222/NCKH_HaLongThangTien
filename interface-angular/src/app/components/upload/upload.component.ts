@@ -1,107 +1,150 @@
-import { Component, output, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatChipsModule } from '@angular/material/chips';
-import { TranslateModule } from '@ngx-translate/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
+import { recordPicture } from '../../data/pictures';
+import { FestivalDetectionService } from '../../services/festival-detection.service';
+import { LibraryService } from '../../services/library.service';
+import { TranslationService } from '../../services/translation.service';
+import { coloursOf } from '../../utils/colours';
+import { scrollBehavior } from '../../utils/motion';
+import { ACCEPTED_FILES, isVideo } from '../../utils/uploads';
+import { IconComponent } from '../icon/icon.component';
+import { PictureComponent } from '../picture/picture.component';
 
-interface PreviewFile {
-  file: File;
-  url: string;
-  type: 'image' | 'video';
-}
+/** Shape of the empty mount, and of a picture until its real shape is known. */
+const EMPTY_RATIO = 3 / 2;
 
+/** The left page of the catalogue: choose a file, see it mounted, start or stop the recognition. */
 @Component({
   selector: 'app-upload',
   standalone: true,
-  imports: [
-    CommonModule,
-    MatCardModule,
-    MatIconModule,
-    MatButtonModule,
-    MatProgressBarModule,
-    MatChipsModule,
-    TranslateModule
-  ],
+  imports: [TranslatePipe, IconComponent, PictureComponent],
   templateUrl: './upload.component.html',
-  styleUrl: './upload.component.scss'
+  styleUrl: './upload.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UploadComponent {
-  filesUploaded = output<File[]>();
-  
-  isDraggingImage = signal(false);
-  isDraggingVideo = signal(false);
-  previews = signal<PreviewFile[]>([]);
+  readonly detection = inject(FestivalDetectionService);
+  readonly i18n = inject(TranslationService);
+  readonly library = inject(LibraryService);
+  readonly accept = ACCEPTED_FILES;
+  readonly scenes = this.library.glance.map((entry) => ({ slug: entry.slug, picture: recordPicture(entry) }));
+  private readonly injector = inject(Injector);
+  private readonly start = viewChild<ElementRef<HTMLButtonElement>>('start');
 
-  onDragOver(event: DragEvent, type: 'image' | 'video') {
+  readonly dragging = signal(false);
+  readonly previewUrl = signal<string | null>(null);
+  readonly ratio = signal(EMPTY_RATIO);
+  /** The media has loaded and its shape is known. */
+  readonly mounted = signal(false);
+  /** Some formats the backend accepts, such as AVI, cannot be shown by browsers. */
+  readonly previewFailed = signal(false);
+  /** The colours of the chosen picture, for the page behind the mount. Null while there is no picture to see. */
+  readonly colours = signal<string | null>(null);
+
+  readonly isVideo = computed(() => {
+    const file = this.detection.file();
+    return file !== null && isVideo(file);
+  });
+
+  /** The question step shows its own problems next to its own form. */
+  readonly problem = computed(() => (this.detection.phase() === 'question' ? null : this.detection.problem()));
+
+  constructor() {
+    effect(
+      (onCleanup) => {
+        const file = this.detection.file();
+        this.mounted.set(false);
+        this.previewFailed.set(false);
+        this.ratio.set(EMPTY_RATIO);
+        // From one photo to the next, the old colours stay until the new ones are there.
+        if (!file || this.isVideo()) this.colours.set(null);
+        const url = file ? URL.createObjectURL(file) : null;
+        this.previewUrl.set(url);
+        onCleanup(() => {
+          if (url) URL.revokeObjectURL(url);
+        });
+      },
+      { allowSignalWrites: true },
+    );
+  }
+
+  onPick(input: HTMLInputElement): void {
+    const file = input.files?.[0];
+    if (file) this.choose(file);
+    input.value = ''; // lets the same file be chosen again
+  }
+
+  onDrag(event: DragEvent): void {
+    if (!event.dataTransfer?.types.includes('Files')) return;
     event.preventDefault();
-    event.stopPropagation();
-    if (type === 'image') {
-      this.isDraggingImage.set(true);
-    } else {
-      this.isDraggingVideo.set(true);
-    }
+    this.dragging.set(true);
   }
 
-  onDragLeave(type: 'image' | 'video') {
-    if (type === 'image') {
-      this.isDraggingImage.set(false);
-    } else {
-      this.isDraggingVideo.set(false);
-    }
+  onDragLeave(event: DragEvent): void {
+    const area = event.currentTarget as HTMLElement;
+    // Moving over a child also fires dragleave; only leaving the whole area counts.
+    if (!area.contains(event.relatedTarget as Node | null)) this.dragging.set(false);
   }
 
-  onDrop(event: DragEvent, type: 'image' | 'video') {
+  onDrop(event: DragEvent): void {
     event.preventDefault();
-    event.stopPropagation();
-    this.isDraggingImage.set(false);
-    this.isDraggingVideo.set(false);
-
-    const files = event.dataTransfer?.files;
-    if (files) {
-      this.processFiles(Array.from(files), type);
-    }
+    this.dragging.set(false);
+    const file = event.dataTransfer?.files[0];
+    if (file) this.choose(file);
   }
 
-  onFileSelect(event: Event, type: 'image' | 'video') {
-    const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.processFiles(Array.from(input.files), type);
-    }
+  cancel(): void {
+    this.detection.cancel();
+    this.goToStart();
   }
 
-  private processFiles(files: File[], type: 'image' | 'video') {
-    const newPreviews: PreviewFile[] = files
-      .filter(file => type === 'image' ? file.type.startsWith('image/') : file.type.startsWith('video/'))
-      .map(file => ({
-        file,
-        url: URL.createObjectURL(file),
-        type
-      }));
-
-    this.previews.update(current => [...current, ...newPreviews]);
+  private choose(file: File): void {
+    this.detection.chooseFile(file);
+    this.goToStart();
   }
 
-  removeFile(preview: PreviewFile) {
-    URL.revokeObjectURL(preview.url);
-    this.previews.update(current => current.filter(p => p !== preview));
+  /** The button just used is gone from the page, so focus moves on to the one that starts the recognition. */
+  private goToStart(): void {
+    afterNextRender(
+      () => {
+        const button = this.start()?.nativeElement;
+        button?.focus({ preventScroll: true });
+        button?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+      },
+      { injector: this.injector },
+    );
   }
 
-  clearAll() {
-    this.previews().forEach(p => URL.revokeObjectURL(p.url));
-    this.previews.set([]);
+  onMediaReady(width: number, height: number): void {
+    if (width && height) this.ratio.set(width / height);
+    this.mounted.set(true);
   }
 
-  startAnalysis() {
-    const files = this.previews().map(p => p.file);
-    this.filesUploaded.emit(files);
+  takeColours(media: HTMLImageElement | HTMLVideoElement): void {
+    this.colours.set(coloursOf(media));
   }
 
-  formatSize(bytes: number): string {
-    if (bytes < 1024) return bytes + ' B';
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
-    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  /** The pixels of a video can be read once its first picture is on the screen, which no media event tells. */
+  onVideo(video: HTMLVideoElement): void {
+    // Not in every browser yet; the page behind the mount stays plain there.
+    video.requestVideoFrameCallback?.(() => {
+      if (video.isConnected) this.takeColours(video);
+    });
+  }
+
+  onNoPreview(): void {
+    this.previewFailed.set(true);
+    this.colours.set(null);
   }
 }

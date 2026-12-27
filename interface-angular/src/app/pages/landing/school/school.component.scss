@@ -1,0 +1,165 @@
+@use '../../../../styles/mixins' as *;
+
+.school {
+  overflow: clip;
+  padding-block: clamp(4rem, 8vw, 7rem);
+  background: var(--paper);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-6);
+
+  @media (max-width: 59.99rem) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: min(var(--space-6), 8vw);
+    align-items: center;
+
+    .sign__name,
+    .campus,
+    .about {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+    row-gap: clamp(2.5rem, 4.5vw, 4rem);
+  }
+}
+
+// The name of the college next to the university's logo, as the brand handbook sets it.
+.sign {
+  @media (max-width: 59.99rem) {
+    display: contents; // both logos share a row, the name comes below them
+  }
+
+  @media (min-width: 60rem) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.25rem, 2.4vw, 2.25rem);
+    padding-inline-end: clamp(14rem, 22vw, 20rem); // room for the college's own logo
+  }
+}
+
+.sign__ctu {
+  inline-size: min(clamp(7rem, 12vw, 11rem), 36vw);
+  block-size: auto;
+}
+
+.sign__name {
+  overflow-wrap: anywhere; // "communication" in very large text on a small screen
+  color: var(--blue);
+  font-size: clamp(1.5rem, 3.2vw, 2.875rem);
+  font-weight: 700;
+  line-height: 1.22;
+  text-transform: uppercase;
+
+  small {
+    display: block;
+    margin-block-start: 0.5em;
+    color: var(--sky-text);
+    font-family: var(--font);
+    font-size: clamp(1rem, 1.55vw, 1.375rem);
+    font-weight: 500;
+    line-height: 1.4;
+    text-transform: none;
+  }
+}
+
+.cict {
+  grid-row: 1;
+  grid-column: 2;
+  inline-size: min(7.4rem, 38vw);
+  block-size: auto;
+
+  @media (min-width: 60rem) {
+    grid-column: 1 / -1;
+    align-self: center;
+    justify-self: end;
+    inline-size: clamp(8rem, 16vw, 15rem);
+  }
+}
+
+// The campus opens from the diamond of the university's logo.
+.campus {
+  container-type: inline-size;
+
+  @media (max-width: 59.99rem) {
+    margin-inline: calc(-1 * var(--edge));
+  }
+
+  @media (min-width: 60rem) {
+    margin-inline-start: calc(-1 * var(--edge));
+  }
+}
+
+.campus__picture {
+  aspect-ratio: 4 / 3; // whole: the photographer's name is in the lower corner
+
+  @include scroll-linked {
+    animation: open-diamond linear both;
+    animation-timeline: view();
+    animation-range: entry 25% cover 52%;
+  }
+}
+
+@keyframes open-diamond {
+  from {
+    clip-path: polygon(50% calc(50% - 26cqw), 76cqw 50%, 50% calc(50% + 26cqw), 24cqw 50%);
+  }
+
+  to {
+    clip-path: polygon(50% calc(50% - 90cqw), 140cqw 50%, 50% calc(50% + 90cqw), -40cqw 50%);
+  }
+}
+
+.campus__caption {
+  padding: var(--space-3) var(--edge) 0;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+
+  @media (min-width: 60rem) {
+    padding-inline-end: 0;
+  }
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: var(--space-5);
+}
+
+.team__person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  padding-block: 0.6rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.team__name {
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.team__role {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
+}

@@ -1,0 +1,188 @@
+@use '../../../../styles/mixins' as *;
+
+.market {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block-start: var(--room);
+  // The river at dawn below runs out into the colour of the next section.
+  background: linear-gradient(var(--sheet) 70%, var(--paper));
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem var(--space-4);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: minmax(0, 4.7fr) minmax(0, 3.7fr) minmax(0, 3.7fr);
+    gap: 0 clamp(1.5rem, 3.2vw, 3rem);
+  }
+}
+
+// Phones: the text, a pair of poles, the banana boat, another pair. Wide screens: three columns.
+.column {
+  display: contents;
+
+  @media (min-width: 60rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: clamp(2.25rem, 4vw, 3.5rem);
+  }
+}
+
+.column--second {
+  --drift: 1.5rem;
+}
+
+.column--third {
+  --drift: 5rem;
+
+  @media (min-width: 60rem) {
+    margin-block-start: 7rem;
+  }
+}
+
+.text {
+  p {
+    max-inline-size: 34rem;
+    margin-block-start: var(--space-5);
+  }
+
+  @media (max-width: 59.99rem) {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 60rem) {
+    padding-inline-end: clamp(0rem, 3vw, 3rem);
+  }
+}
+
+.title {
+  font-size: clamp(3.25rem, 6.6vw, 6rem);
+  line-height: 1.1;
+}
+
+.pole__picture {
+  aspect-ratio: 760 / 1140;
+}
+
+.goods {
+  margin-block-start: 0.9rem;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+
+  @media (min-width: 60rem) {
+    font-size: 1.25rem;
+  }
+}
+
+.boat {
+  @media (max-width: 59.99rem) {
+    grid-column: 1 / -1;
+    margin-inline: calc(-1 * var(--edge));
+  }
+
+  @media (min-width: 60rem) {
+    margin-inline-start: calc(-1 * var(--edge)); // it comes in from the side
+  }
+}
+
+.boat__picture {
+  aspect-ratio: 4 / 3;
+}
+
+.boat__goods {
+  padding-inline: var(--edge);
+
+  @media (min-width: 60rem) {
+    padding-inline-end: 0;
+  }
+}
+
+.above__picture {
+  aspect-ratio: 760 / 1140;
+
+  @media (min-width: 60rem) {
+    --focus: 36% 50%;
+    aspect-ratio: 4 / 5;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .pole--0 {
+    grid-area: 2 / 1;
+  }
+
+  .pole--1 {
+    grid-area: 2 / 2;
+    margin-block-start: 2.5rem;
+  }
+
+  .boat {
+    grid-row: 3;
+  }
+
+  .pole--2 {
+    grid-area: 4 / 1;
+  }
+
+  .above {
+    grid-area: 4 / 2;
+    margin-block-start: 2.5rem;
+  }
+
+  .credits {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+}
+
+.credits {
+  position: relative;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+// Long Xuyên's market at first light, faded in from nothing.
+.dawn {
+  position: relative;
+  z-index: -1;
+  overflow: clip; // not hidden: that would make it the box whose scrolling moves the picture
+  margin-block-start: clamp(-13rem, -12vw, -4rem);
+  mask-image: linear-gradient(transparent, #000 48%, #000 78%, transparent);
+}
+
+.dawn__picture {
+  aspect-ratio: 2400 / 1072;
+  inline-size: 110%;
+  margin-inline-start: -5%;
+
+  @media (max-width: 59.99rem) {
+    aspect-ratio: 3 / 2;
+    inline-size: 130%;
+    margin-inline-start: -15%;
+  }
+
+  // Slides by like a view from a boat.
+  @include scroll-linked {
+    animation: slide-by linear both;
+    animation-timeline: view();
+  }
+}
+
+
+@keyframes slide-by {
+  from {
+    transform: translateX(-3.5%);
+  }
+
+  to {
+    transform: translateX(3.5%);
+  }
+}

@@ -1,0 +1,64 @@
+<header class="title-band on-blue">
+  <app-picture class="title-band__picture" [picture]="pond" [decorative]="true" sizes="(min-width: 42rem) 100vw, 75vw" load="first" />
+  <div class="page intro">
+    <h1 class="title-band__title">{{ 'library.title' | translate }}</h1>
+    <p class="title-band__lede">{{ 'library.lede' | translate }}</p>
+  </div>
+</header>
+
+<div class="page library">
+  @if (choices.length > 2) {
+    <div class="filter" role="group" [attr.aria-label]="'library.filter' | translate">
+      @for (category of choices; track category) {
+        <button
+          type="button"
+          class="filter__choice"
+          [attr.aria-pressed]="library.category() === category"
+          (click)="choose(category)"
+        >{{ (category ? 'category.' + category : 'library.all') | translate }}</button>
+      }
+    </div>
+  }
+  <p class="visually-hidden" role="status">{{ 'library.count' | translate: { count: shown().length } }}</p>
+
+  <ul class="entries">
+    @for (entry of shown(); track entry.slug) {
+      <li [style.view-transition-name]="sorting() ? 'card-' + entry.slug : null">
+        <a
+          class="entry opens"
+          appArrive="hoist"
+          [style.--delay]="($index % 3) * 90 + 'ms'"
+          [routerLink]="['/heritage', entry.slug]"
+          (click)="library.opened.set(entry.slug)"
+        >
+          <app-object-plate
+            class="entry__plate"
+            [entry]="entry"
+            sizes="(min-width: 60rem) 27rem, (min-width: 42rem) 50vw, 67vw"
+            [priority]="$index < 3"
+            [style.view-transition-name]="library.opened() === entry.slug ? 'plate' : null"
+          />
+          <span class="entry__name"><span class="opens__name">{{ i18n.pick(entry.name) }}</span></span>
+          <span class="entry__summary">{{ i18n.pick(entry.summary) }}</span>
+          <span class="entry__kind">{{ 'category.' + entry.category | translate }}</span>
+        </a>
+      </li>
+    }
+    <li class="invite" [style.view-transition-name]="sorting() ? 'card-invite' : null">
+      <a class="invite__link opens" routerLink="/identify" appArrive="rise">
+        <app-picture
+          class="framed invite__picture"
+          [picture]="boat"
+          [decorative]="true"
+          focus="50% 34%"
+          sizes="(min-width: 60rem) 84rem, 67vw"
+        />
+        <span class="invite__board on-blue">
+          <span class="invite__title">{{ 'library.inviteTitle' | translate }}</span>
+          <span class="invite__text"><span class="opens__name">{{ 'library.inviteText' | translate }}</span><app-icon name="forward" /></span>
+        </span>
+      </a>
+    </li>
+  </ul>
+  <app-picture-note />
+</div>

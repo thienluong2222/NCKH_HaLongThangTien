@@ -1,0 +1,56 @@
+<section class="hero" aria-labelledby="hero-title">
+  <div #stage class="stage">
+    <div class="stage__drift">
+      @for (scene of scenes; track scene.picture.file; let i = $index) {
+        <figure #figure class="scene" [class.scene--on]="i === current()" [class.scene--under]="i === leaving()">
+          <div class="cover">
+            <app-picture
+              class="cover__picture"
+              [picture]="scene.picture"
+              sizes="(max-width: 30rem) 18rem, (max-width: 60rem) 100vw, 90vw"
+              [load]="i === 0 ? 'first' : 'later'"
+            />
+            @for (area of scene.areas; track $index) {
+              <app-found-sign class="found" [class.found--sign]="$first" [area]="area" [label]="$first ? i18n.pick(scene.sign) : ''" />
+            }
+          </div>
+          @if (scene.picture.photo; as photo) {
+            <figcaption class="credit"><app-photo-credit [photo]="photo" /></figcaption>
+          }
+        </figure>
+      }
+      <span #shade class="shade"></span>
+      <app-finder class="finder" [targets]="targets()" />
+    </div>
+  </div>
+
+  <div #banner class="banner on-blue">
+    <h1 id="hero-title" class="headlines">
+      @for (scene of scenes; track scene.picture.file; let i = $index) {
+        @let lines = scene.lines[i18n.currentLang()];
+        <span #headline class="headline" [class.headline--on]="i === current()">
+          <span>{{ lines[0] }}</span>&ngsp;<span><b class="sign-label">{{ i18n.pick(scene.sign) }}</b><i>,</i></span>&ngsp;<span>{{ lines[1] }}</span>&ngsp;<span>{{ lines[2] }}</span>
+        </span>
+      }
+    </h1>
+    <p class="banner__text">{{ 'landing.lede' | translate }}</p>
+    <button type="button" class="button button--on-blue banner__button" (click)="choose.emit()">
+      {{ 'upload.choose' | translate }}
+    </button>
+  </div>
+
+  <div class="signs" role="group" [attr.aria-label]="'landing.signs' | translate">
+    @for (scene of scenes; track scene.picture.file; let i = $index) {
+      <button type="button" class="signs__item" [attr.aria-pressed]="i === current()" (click)="pick(i, $event)">
+        <span class="signs__name">{{ i18n.pick(scene.sign) }}</span>
+        <span #line class="signs__line" aria-hidden="true"></span>
+      </button>
+    }
+    <button
+      type="button"
+      class="signs__play"
+      [attr.aria-label]="(playing() ? 'landing.pause' : 'landing.play') | translate"
+      (click)="togglePlaying()"
+    ><app-icon [name]="playing() ? 'pause' : 'play'" /></button>
+  </div>
+</section>

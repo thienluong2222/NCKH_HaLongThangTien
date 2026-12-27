@@ -1,0 +1,60 @@
+<section class="ask" aria-labelledby="ask-title">
+  <div class="page head">
+    <h2 id="ask-title" class="section-title title" appArrive="rise">{{ 'landing.askTitle' | translate }}</h2>
+    <p appArrive="rise">{{ 'landing.askText' | translate: { score: before } }}</p>
+  </div>
+
+  <div class="stage" [style.--ratio]="ratio">
+    <figure class="photo">
+      <div class="cover">
+        <app-picture class="cover__picture" [picture]="picture" sizes="(min-width: 60rem) 100vw, 75vw" />
+        @for (sign of found; track $index) {
+          <app-found-sign [class.end]="sign.end" [area]="sign.area" [label]="i18n.pick(sign.label)" />
+        }
+        <!-- The same choice as the list, for a mouse or a finger: press the instrument itself. -->
+        @for (option of options; track option.label) {
+          <span
+            class="spot"
+            aria-hidden="true"
+            [class]="option.side && 'spot--' + option.side"
+            [class.spot--on]="ticked().includes(option.label)"
+            [class.spot--near]="pointed() === option.label"
+            [style.left.%]="option.area.x"
+            [style.top.%]="option.area.y"
+            [style.width.%]="option.area.w"
+            [style.height.%]="option.area.h"
+            (mouseenter)="pointed.set(option.label)"
+            (mouseleave)="pointed.set('')"
+            (click)="tick(option.label, !ticked().includes(option.label))"
+          ><b class="spot__name">{{ i18n.pick(option.name) }}</b></span>
+        }
+      </div>
+      <figcaption class="credit"><app-photo-credit [photo]="picture.photo" /></figcaption>
+    </figure>
+
+    <div class="panel" [class.panel--enough]="enough()" appArrive="right">
+      <fieldset>
+        <legend class="question">{{ 'landing.askQuestion' | translate }}</legend>
+        @for (option of options; track option.label) {
+          <label
+            class="tick"
+            [class.tick--near]="pointed() === option.label"
+            (mouseenter)="pointed.set(option.label)"
+            (mouseleave)="pointed.set('')"
+          >
+            <input
+              #box
+              type="checkbox"
+              class="tick__box"
+              [checked]="ticked().includes(option.label)"
+              (change)="tick(option.label, box.checked)"
+            />
+            <span class="tick__name">{{ i18n.pick(option.name) }}</span>
+          </label>
+        }
+      </fieldset>
+      <app-score-ruler class="ruler" [score]="score()" />
+      <p class="verdict" role="status">{{ verdict() }}</p>
+    </div>
+  </div>
+</section>

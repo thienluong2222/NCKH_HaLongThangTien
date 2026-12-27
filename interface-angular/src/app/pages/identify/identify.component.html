@@ -1,0 +1,68 @@
+<header class="title-band on-blue">
+  <app-picture class="title-band__picture" [picture]="river" [decorative]="true" sizes="(min-width: 42rem) 100vw, 75vw" load="first" />
+  <div class="page intro">
+    <h1 class="title-band__title intro__title">{{ 'identify.title' | translate }}</h1>
+    <p class="title-band__lede intro__lede">{{ 'identify.lede' | translate }}</p>
+  </div>
+</header>
+
+<section
+  class="spread page tool"
+  [class.spread--asking]="detection.phase() === 'question'"
+  [attr.aria-label]="'identify.tool' | translate"
+>
+  <div class="spread__plate has-glow" [class.on-blue]="upload.colours()">
+    @if (upload.colours(); as colours) {
+      <app-soft-picture class="colours" [src]="colours" />
+    }
+    <div class="spread__plate-inner"><app-upload #upload /></div>
+  </div>
+
+  <div class="spread__record answer">
+    @if (detection.server() === 'unavailable' && !detection.busy()) {
+      <div class="server" role="status">
+        <p>{{ 'server.down' | translate }}</p>
+        <button type="button" class="button button--quiet" (click)="detection.checkServer()">
+          {{ 'server.retry' | translate }}
+        </button>
+      </div>
+    }
+
+    @if (detection.phase() === 'question') {
+      <app-chat-box />
+    } @else {
+      <app-results-card />
+    }
+
+    <!-- Stays in place from the first question to the result, so each score slides to its new value. -->
+    @if (showsEvidence()) {
+      <app-explanation-tabs
+        class="answer__evidence"
+        [candidates]="detection.contenders()"
+        [confirmed]="detection.confirmed()"
+        [stage]="stage()"
+      />
+    }
+  </div>
+</section>
+
+<section class="know page" aria-labelledby="know-title">
+  <div class="know__side">
+    <h2 id="know-title" class="know__title">{{ 'know.title' | translate }}</h2>
+    <!-- Another festival that looks like one in the collection: the first note, as a picture. -->
+    <figure class="know__figure">
+      <app-picture class="framed know__picture" [picture]="opera" sizes="(min-width: 60rem) 46rem, 67vw" />
+      <figcaption class="know__caption">
+        {{ 'know.picture' | translate }} <app-photo-credit [photo]="opera.photo" />
+      </figcaption>
+    </figure>
+  </div>
+  <ul class="know__list" appArrive="each">
+    @for (note of notes; track note) {
+      <li>
+        <h3 class="know__note">{{ 'know.' + note + 'Title' | translate }}</h3>
+        <p>{{ 'know.' + note + 'Text' | translate }}</p>
+      </li>
+    }
+  </ul>
+</section>

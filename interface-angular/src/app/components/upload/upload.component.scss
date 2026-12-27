@@ -1,364 +1,318 @@
-.upload-container {
-  padding: var(--spacing-lg);
-  background: var(--gradient-card);
+@use '../../../styles/mixins' as *;
+
+:host {
+  display: block;
 }
 
-// Section Header
-.section-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 1px solid rgba(212, 168, 83, 0.15);
-}
-
-.header-icon-wrapper {
-  width: 56px;
-  height: 56px;
-  background: var(--gradient-heritage);
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-gold);
-  
-  .header-icon {
-    color: white;
-    font-size: 28px;
-    width: 28px;
-    height: 28px;
-  }
-}
-
-.header-text {
-  h3 {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    color: var(--heritage-dark);
-    margin: 0 0 0.25rem;
-  }
-  
-  p {
-    font-size: 0.9rem;
-    color: var(--heritage-warm-gray);
-    margin: 0;
-  }
-}
-
-// Upload Zones
-.upload-zones {
+.upload {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-md);
-  
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr); // a long file name is cut short instead of widening the page
+  gap: var(--space-4);
+}
+
+// A fixed area for any picture shape, so the page never moves when one arrives.
+.stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--stage-ratio, 1);
+
+  @media (min-width: 40rem) {
+    aspect-ratio: var(--stage-ratio, 3 / 2);
+  }
+
+  // On a laptop the buttons below the picture have to fit in the window too.
+  @media (min-width: 60rem) {
+    inline-size: 100%;
+    max-block-size: max(15rem, calc(100svh - var(--head) - 22rem));
   }
 }
 
-.upload-zone {
+.mount {
   position: relative;
-  border: 2px dashed rgba(212, 168, 83, 0.3);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-lg);
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  background: linear-gradient(145deg, #fefefe 0%, #faf7f2 100%);
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  // The largest box of the picture's own shape that fits the stage.
+  inline-size: 100cqw;
+  block-size: 100cqh;
+  background: var(--sheet);
+  transition: background-color var(--time-fast) ease;
+}
+
+.mount--filled {
+  inline-size: min(100cqw, 100cqh * var(--ratio));
+  block-size: auto;
+  aspect-ratio: var(--ratio);
+}
+
+.scenes {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  
+}
+
+.scene {
+  position: absolute;
+  inset: -1.5rem; // the blur would let the edges show through
+  opacity: 0;
+  filter: blur(11px);
+  transition:
+    opacity 600ms ease,
+    filter 600ms var(--ease-out);
+}
+
+.scene--on {
+  opacity: 1;
+}
+
+.mount__media {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  opacity: 0;
+  clip-path: inset(14%);
+  transition:
+    opacity var(--time-base) ease,
+    clip-path 520ms var(--ease-out);
+}
+
+.mount__media--ready {
+  opacity: 1;
+  clip-path: inset(0);
+}
+
+// A band of light runs down and up the picture while the server looks for signs in it.
+.scan {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
   &::before {
     content: '';
     position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at center, rgba(212, 168, 83, 0.05) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  
-  &:hover, &.dragover {
-    border-color: var(--heritage-gold);
-    background: linear-gradient(145deg, #fff 0%, #fef9f0 100%);
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-gold);
-    
-    &::before {
-      opacity: 1;
-    }
-    
-    .zone-icon {
-      transform: scale(1.1);
-      
-      mat-icon {
-        color: var(--heritage-gold);
-      }
-      
-      .icon-ring {
-        transform: scale(1.2);
-        opacity: 1;
-      }
-    }
-  }
-  
-  &.video-zone {
-    &:hover, &.dragover {
-      border-color: var(--heritage-teal);
-      
-      .zone-icon mat-icon {
-        color: var(--heritage-teal);
-      }
-      
-      .icon-ring {
-        border-color: rgba(26, 95, 95, 0.3);
-        background: rgba(26, 95, 95, 0.08);
-      }
-    }
+    inset: 0 0 auto;
+    block-size: 26%;
+    border-block-end: 3px solid #fff;
+    background: linear-gradient(transparent, rgb(0 175 239 / 45%));
+    animation: scan 2.2s var(--ease-in-out) infinite;
   }
 }
 
-.upload-zone-content {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.zone-icon {
-  position: relative;
-  transition: transform 0.3s ease;
-  
-  mat-icon {
-    font-size: 48px;
-    width: 48px;
-    height: 48px;
-    color: var(--heritage-warm-gray);
-    transition: color 0.3s ease;
-  }
-  
-  .icon-ring {
-    position: absolute;
-    inset: -12px;
-    border: 2px solid rgba(212, 168, 83, 0.2);
-    border-radius: 50%;
-    background: rgba(212, 168, 83, 0.05);
-    opacity: 0;
-    transition: all 0.3s ease;
-  }
-  
-  &.video .icon-ring {
-    border-color: rgba(26, 95, 95, 0.2);
-    background: rgba(26, 95, 95, 0.05);
-  }
-}
-
-.zone-title {
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--heritage-dark);
-}
-
-.zone-subtitle {
-  font-size: 0.85rem;
-  color: var(--heritage-warm-gray);
-}
-
-.zone-formats {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.format-tag {
-  font-size: 0.7rem;
-  font-weight: 600;
-  padding: 0.25rem 0.625rem;
-  background: rgba(212, 168, 83, 0.1);
-  color: var(--heritage-gold-dark);
-  border-radius: var(--radius-full);
-  letter-spacing: 0.5px;
-}
-
-// Preview Section
-.preview-section {
-  margin-top: var(--spacing-lg);
-  padding-top: var(--spacing-lg);
-  border-top: 1px solid rgba(212, 168, 83, 0.15);
-  animation: fadeInUp 0.5s ease-out;
-}
-
-.preview-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-md);
-}
-
-.preview-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  
-  mat-icon {
-    color: var(--heritage-gold);
-  }
-  
-  h4 {
-    font-family: var(--font-display);
-    font-size: 1rem;
-    margin: 0;
-    color: var(--heritage-dark);
-  }
-}
-
-.clear-btn {
-  color: var(--heritage-red) !important;
-  font-size: 0.85rem;
-  
-  mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    margin-right: 0.25rem;
-  }
-}
-
-// Preview Grid
-.preview-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--spacing-sm);
-  margin-bottom: var(--spacing-lg);
-}
-
-.preview-item {
-  position: relative;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  background: var(--heritage-cream);
-  border: 1px solid rgba(212, 168, 83, 0.1);
-  transition: all 0.3s ease;
-  
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-md);
-    border-color: rgba(212, 168, 83, 0.3);
-    
-    .remove-btn {
-      opacity: 1;
-    }
-  }
-}
-
-.preview-media {
-  position: relative;
-  aspect-ratio: 4/3;
-  
-  img, video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-}
-
-.video-badge {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0,0,0,0.3);
-  
-  mat-icon {
-    font-size: 40px;
-    width: 40px;
-    height: 40px;
-    color: white;
-    opacity: 0.9;
-  }
-}
-
-.preview-info {
-  padding: 0.625rem;
-  background: white;
-  
-  .file-name {
-    display: block;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--heritage-dark);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .file-size {
-    font-size: 0.7rem;
-    color: var(--heritage-warm-gray);
-  }
-}
-
-.remove-btn {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  width: 28px;
-  height: 28px;
-  background: rgba(139, 35, 35, 0.9) !important;
-  color: white !important;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  
-  mat-icon {
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-  }
-  
-  &:hover {
-    background: var(--heritage-red) !important;
-  }
-}
-
-// Analyze Button
-.analyze-btn {
-  width: 100%;
-  padding: 1rem 2rem;
-  font-size: 1rem;
-  position: relative;
-  overflow: hidden;
-  
-  mat-icon {
-    margin-right: 0.5rem;
-  }
-  
-  .btn-shine {
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-    animation: shine 3s infinite;
-  }
-}
-
-@keyframes shine {
-  0% { left: -100%; }
-  50%, 100% { left: 100%; }
-}
-
-@keyframes fadeInUp {
+@keyframes scan {
   from {
-    opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(-104%);
   }
+
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(100cqh);
+  }
+}
+
+.mount__empty {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-inline-size: calc(100% - 2 * var(--space-4));
+  padding: var(--space-5) var(--space-6);
+  background: var(--sheet);
+  text-align: center;
+
+  @media (hover: none), (pointer: coarse) {
+    padding: var(--space-4);
+  }
+
+  // Very large text on a small screen.
+  @container (max-width: 16rem) {
+    max-inline-size: calc(100% - var(--space-4));
+    padding: var(--space-3);
+
+    app-icon {
+      display: none;
+    }
+  }
+}
+
+.mount__drop {
+  font-size: var(--text-sm);
+
+  @media (hover: none), (pointer: coarse) {
+    display: none; // nothing to drag on a touch screen
+  }
+}
+
+.mount__message {
+  max-inline-size: 26rem;
+  padding: var(--space-6);
+  text-align: center;
+}
+
+// The corners of a viewfinder. They lean in and the scene gets clearer when the mouse is on the button; they close in
+// while a file is held over the mount, and breathe while the system searches.
+.corner {
+  --in-x: 1;
+  --in-y: 1;
+  --reach: -0.375rem;
+  position: absolute;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 0 solid var(--blue);
+  pointer-events: none;
+  transition:
+    transform var(--time-base) var(--ease-out),
+    border-color var(--time-base) ease;
+}
+
+.corner--top-left {
+  inset: var(--reach) auto auto var(--reach);
+  border-width: 4px 0 0 4px;
+}
+
+.corner--top-right {
+  --in-x: -1;
+  inset: var(--reach) var(--reach) auto auto;
+  border-width: 4px 4px 0 0;
+}
+
+.corner--bottom-left {
+  --in-y: -1;
+  inset: auto auto var(--reach) var(--reach);
+  border-width: 0 0 4px 4px;
+}
+
+.corner--bottom-right {
+  --in-x: -1;
+  --in-y: -1;
+  inset: auto var(--reach) var(--reach) auto;
+  border-width: 0 4px 4px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mount:has(.mount__empty .button:hover) {
+    .corner {
+      border-color: #fff;
+      transform: translate(calc(var(--in-x) * 1.125rem), calc(var(--in-y) * 1.125rem));
+    }
+
+    .scene--on {
+      filter: blur(3px);
+    }
+  }
+}
+
+.upload--over {
+  .mount {
+    background: var(--paper);
+  }
+
+  .scene--on {
+    filter: blur(3px);
+  }
+
+  .corner {
+    border-color: #fff;
+    transform: translate(calc(var(--in-x) * 2rem), calc(var(--in-y) * 2rem)) scale(1.15);
+  }
+}
+
+// With the colours of the picture behind it, the mount is dark (identify.component.html).
+:host-context(.on-blue) {
+  .corner {
+    border-color: #fff;
+  }
+
+  .bar__size {
+    color: inherit;
+  }
+}
+
+.mount--searching .corner {
+  animation: breathe 1.1s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    transform: translate(calc(var(--in-x) * 0.625rem), calc(var(--in-y) * 0.625rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  // The bar and the seconds next to the picture say that work is going on.
+  .scan {
+    display: none;
+  }
+
+  .mount--searching .corner {
+    animation: none;
+  }
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  // Same height before and after a file is chosen; on phones that is a name row and a button row.
+  min-block-size: 3.25rem;
+  padding-block-start: var(--space-1);
+
+  @media (max-width: 39.99rem) {
+    align-content: start;
+    min-block-size: 5.5rem;
+  }
+}
+
+.bar__limits {
+  max-inline-size: 34rem;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+.bar__file {
+  display: flex;
+  flex: 1 1 10rem;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  font-size: var(--text-sm);
+}
+
+.bar__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar__size {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.bar__actions {
+  display: flex;
+  gap: var(--space-2);
+
+  .button {
+    scroll-margin-block: var(--space-5);
+  }
+
+  @media (max-width: 39.99rem) {
+    inline-size: 100%;
+
+    .button {
+      flex: 1;
+    }
+  }
+}
+
+// While a question is open on a phone, the picture is pinned above it and needs the room.
+:host-context(.spread--asking) .bar {
+  @media (max-width: 59.99rem) and (min-height: 36rem) {
+    display: none;
   }
 }

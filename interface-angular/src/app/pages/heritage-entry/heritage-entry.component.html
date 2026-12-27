@@ -1,0 +1,118 @@
+@if (entry(); as entry) {
+  <!-- Around the photograph: its own colours, out of focus. -->
+  <div class="top on-blue has-glow">
+    <app-soft-picture class="colours" [file]="picture().file" />
+    <p class="back page"><a routerLink="/heritage"><app-icon name="back" />{{ 'entry.back' | translate }}</a></p>
+  </div>
+
+  <article>
+    <div class="spread page">
+      <div class="spread__plate mount on-blue has-glow">
+        <app-soft-picture class="colours" [file]="picture().file" />
+        <div class="spread__plate-inner">
+          <app-object-plate
+            class="plate"
+            [entry]="entry"
+            sizes="(min-width: 60rem) 43rem, 67vw"
+            [large]="true"
+            [priority]="true"
+          />
+        </div>
+      </div>
+      <div class="spread__record record">
+        <div class="nameplate on-blue">
+          <h1 class="nameplate__name">{{ i18n.pick(entry.name) }}</h1>
+          <p>{{ i18n.pick(entry.summary) }}</p>
+        </div>
+        <app-record-fields class="record__fields" [entry]="entry" />
+        @if (entry.note; as note) {
+          <p class="record__note">{{ i18n.pick(note) }}</p>
+        }
+        @if (sources().length) {
+          <div class="sources">
+            <h2 class="sources__title">{{ 'entry.sourcesTitle' | translate }}</h2>
+            <ul>
+              @for (source of sources(); track source.url) {
+                <li>
+                  <span>{{ 'entry.source.' + source.supports | translate }}:</span>
+                  <a [href]="source.url" target="_blank" rel="noopener"
+                    >{{ source.site }}<app-icon name="external" /><span class="visually-hidden">
+                      {{ 'shell.newTab' | translate }}</span
+                    ></a
+                  >
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </div>
+
+    <section class="signs page" aria-labelledby="signs-title">
+      <h2 id="signs-title" class="part__title">{{ 'entry.signsTitle' | translate }}</h2>
+      @for (group of signGroups(); track group.key) {
+        <div class="signs__group">
+          <h3 class="signs__kind">{{ group.key | translate }}</h3>
+          <dl class="signs__list" appArrive="each">
+            @for (sign of group.signs; track sign.name.vi) {
+              <div class="signs__item">
+                <dt>{{ i18n.pick(sign.name) }}</dt>
+                <dd>{{ sign.hint ? i18n.pick(sign.hint) : '' }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+    </section>
+
+    @if (more().length) {
+      <section class="more page" aria-labelledby="more-title">
+        <h2 id="more-title" class="part__title">{{ 'entry.moreTitle' | translate }}</h2>
+        <div class="more__pictures">
+          @for (item of more(); track item.picture.file) {
+            <figure
+              class="more__figure"
+              appArrive="hoist"
+              [style.--delay]="$index * 140 + 'ms'"
+              [style.--ratio]="item.ratio"
+            >
+              <app-picture class="framed more__picture" [picture]="item.picture" sizes="(min-width: 60rem) 42rem, 67vw" />
+              <figcaption class="more__caption">
+                {{ i18n.pick(item.picture.subject) }}{{ item.picture.photo?.taken ? ', ' + i18n.pick(item.picture.photo!.taken!) : '' }}.
+                @if (item.picture.photo; as photo) {
+                  <app-photo-credit [photo]="photo" />
+                }
+              </figcaption>
+            </figure>
+          }
+        </div>
+      </section>
+    }
+  </article>
+
+  <nav class="neighbours page" [attr.aria-label]="'entry.neighbours' | translate">
+    @for (neighbour of neighbours(); track neighbour.rel) {
+      <a
+        class="neighbour opens"
+        [class.neighbour--next]="neighbour.rel === 'next'"
+        [routerLink]="['/heritage', neighbour.entry.slug]"
+        [attr.rel]="neighbour.rel"
+      >
+        <span class="framed neighbour__picture">
+          <app-picture
+            [picture]="neighbour.picture"
+            [decorative]="true"
+            [focus]="neighbour.entry.focus"
+            sizes="(min-width: 60rem) 18rem, 40vw"
+          />
+        </span>
+        <span class="neighbour__text">
+          <span class="neighbour__label">{{ 'entry.' + neighbour.rel | translate }}</span>
+          <span class="neighbour__name"><span class="opens__name">{{ i18n.pick(neighbour.entry.name) }}</span></span>
+        </span>
+      </a>
+    }
+  </nav>
+} @else {
+  <app-not-found />
+}

@@ -1,10 +1,8 @@
-// ==========================================
-// API Response Models - ICHeritage Backend
-// ==========================================
+// Shapes of the recognition backend's JSON (backend/app.py).
 
-// Health Check
 export interface HealthResponse {
-  status: 'healthy' | 'unhealthy';
+  /** 'degraded' comes with HTTP 503: the detector or the question writer did not start. */
+  status: 'healthy' | 'degraded';
   timestamp: string;
   services: {
     yolo_pipeline: boolean;
@@ -14,7 +12,6 @@ export interface HealthResponse {
   history_count: number;
 }
 
-// Festivals List
 export interface FestivalInfo {
   name: string;
   total_constraints: number;
@@ -27,13 +24,13 @@ export interface FestivalsResponse {
   festivals: FestivalInfo[];
 }
 
-// Media Analysis (Video/Image)
+/** One rule and whether the picture met it. `params` holds raw detector labels. */
 export interface ConstraintResult {
   type: string;
   params: string[];
   is_hard: boolean;
   weight: number;
-  threshold?: number;
+  threshold?: number | null;
   satisfied: boolean;
 }
 
@@ -49,58 +46,48 @@ export interface Top3Festival {
   confidence: number;
 }
 
-// Analysis - needs clarification (works for both video and image)
-export interface AnalysisNeedsClarificationResponse {
+/** What the backend understood from a typed answer, per detector label. */
+export type AnswerReading = Record<string, { status?: boolean | null; confidence?: number }>;
+
+/** The backend needs the visitor's help before it can decide. */
+export interface ClarificationResponse {
   status: 'needs_clarification';
   request_id: string;
   history_id: string;
   question: string;
+  question_id: number;
+  current_turn: number;
+  total_questions: number;
   target_features: string[];
+  priority: 'high' | 'medium' | 'low';
+  related_festivals: string[];
   candidates_preliminary: string[];
-  top_3?: Top3Festival[];  // Optional - may not be present
   top_3_constraints: FestivalConstraints[];
-  detected_objects_count: number;
+  /** Only on the first response. */
+  detected_objects_count?: number;
+  /** Only after an answer. */
+  previous_analysis?: AnswerReading;
 }
 
-// Analysis - finished (works for both video and image)
-export interface AnalysisFinishedResponse {
+export interface FinishedResponse {
   status: 'finished';
   history_id: string;
-  result: string[] | null;  // Can be null if no festival detected
-  message?: string;  // Message when result is null
+  /** Every festival at or above the decision threshold; null or empty when none is. */
+  result: string[] | null;
+  message?: string;
   probabilities?: Record<string, number>;
-  top_3?: Top3Festival[];  // Optional - may not be present
+  top_3?: Top3Festival[];
   top_3_constraints: FestivalConstraints[];
-  detected_objects_count: number;
+  detected_objects_count?: number;
+  /** Only after an answer. */
+  analysis_breakdown?: AnswerReading;
+  total_turns?: number;
+  skipped_at_turn?: number;
 }
 
-export type AnalysisResponse = AnalysisNeedsClarificationResponse | AnalysisFinishedResponse;
+/** POST /analyze, /answer and /skip all reply with one of these two. */
+export type AnalysisResponse = ClarificationResponse | FinishedResponse;
 
-// Legacy type aliases for backward compatibility
-export type VideoAnalysisResponse = AnalysisResponse;
-export type VideoNeedsClarificationResponse = AnalysisNeedsClarificationResponse;
-export type VideoFinishedResponse = AnalysisFinishedResponse;
-
-// Answer submission
-export interface AnswerRequest {
-  request_id: string;
-  answer: string;
-}
-
-export interface AnswerResponse {
-  status: 'needs_clarification' | 'finished';
-  history_id: string;
-  request_id?: string; // Only if needs more clarification
-  question?: string;
-  target_features?: string[];
-  result?: string[];
-  probabilities?: Record<string, number>;
-  top_3?: Top3Festival[];  // Optional - may not be present
-  top_3_constraints: FestivalConstraints[];
-  analysis_breakdown?: Record<string, boolean>;
-}
-
-// History
 export interface HistoryItem {
   id: string;
   filename: string;
@@ -126,7 +113,7 @@ export interface HistoryDetailResponse {
   id: string;
   filename: string;
   status: string;
-  detected_objects: any[];
+  detected_objects: unknown[];
   qa_history: QAItem[];
   result: {
     winner: string;
@@ -136,9 +123,8 @@ export interface HistoryDetailResponse {
   updated_at: string;
 }
 
-// Error Response
 export interface ApiError {
   error: string;
   code: string;
-  details?: any;
+  details?: unknown;
 }

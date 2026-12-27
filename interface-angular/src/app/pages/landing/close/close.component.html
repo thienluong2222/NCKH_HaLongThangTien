@@ -1,0 +1,11 @@
+<section class="close" aria-labelledby="close-title">
+  <figure class="photo">
+    <app-picture class="photo__picture" [picture]="picture" sizes="(min-width: 60rem) 100vw, 75vw" />
+    <figcaption class="credit">{{ i18n.pick(picture.subject) }}. <app-photo-credit [photo]="picture.photo" /></figcaption>
+  </figure>
+  <div class="board on-blue" appArrive="left">
+    <h2 id="close-title" class="title">{{ 'landing.closeTitle' | translate }}</h2>
+    <button type="button" class="button button--on-blue" (click)="choose.emit()">{{ 'upload.choose' | translate }}</button>
+    <p class="limits">{{ 'upload.limits' | translate }}</p>
+  </div>
+</section>

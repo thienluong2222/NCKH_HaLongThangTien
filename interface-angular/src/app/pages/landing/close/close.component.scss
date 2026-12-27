@@ -1,0 +1,78 @@
+@use '../../../../styles/mixins' as *;
+
+.close {
+  position: relative;
+  overflow: clip;
+  background: var(--paper);
+
+  @media (min-width: 60rem) {
+    display: flex;
+    align-items: flex-end;
+    min-block-size: min(calc(100svh - var(--head)), 58rem);
+  }
+}
+
+// Grows to the full width of the window as it scrolls in.
+.photo {
+  --focus: 50% 30%;
+  position: relative;
+  aspect-ratio: 4 / 3;
+
+  @media (min-width: 60rem) {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+
+  @include scroll-linked {
+    animation: open-up linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 42%;
+  }
+}
+
+@keyframes open-up {
+  from {
+    clip-path: inset(14% 14% 0 14%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.photo__picture {
+  block-size: 100%;
+}
+
+.credit {
+  inset-inline-end: 0;
+}
+
+.board {
+  position: relative;
+  padding: var(--space-6) var(--edge);
+  border-block-start: 0.75rem solid var(--sky);
+
+  @media (min-width: 60rem) {
+    inline-size: calc(var(--edge) + min(31rem, 36vw));
+    padding: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 2.6vw, 2.5rem) clamp(1.75rem, 3vw, 2.75rem) var(--edge);
+  }
+
+  .button {
+    margin-block-start: 1.75rem;
+  }
+}
+
+.title {
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  line-height: 1.14;
+  letter-spacing: -0.012em;
+}
+
+.limits {
+  max-inline-size: 34rem;
+  margin-block-start: 1.4rem;
+  color: #e4eefa;
+  font-size: var(--text-sm);
+}

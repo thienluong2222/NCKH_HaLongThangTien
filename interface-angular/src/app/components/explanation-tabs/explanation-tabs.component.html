@@ -1,184 +1,123 @@
-<div class="heritage-explanation">
-  <!-- Header Section -->
-  <div class="explanation-header">
-    <div class="header-content">
-      <div class="header-icon">
-        <span class="icon-inner">📊</span>
-        <div class="icon-glow"></div>
-      </div>
-      <div class="header-text">
-        <h3>{{ 'EXPLANATION.header.title' | translate }}</h3>
-        <p>{{ 'EXPLANATION.header.subtitle' | translate }}</p>
-      </div>
+<section class="evidence" [attr.aria-labelledby]="id + '-title'">
+  <h3 class="evidence__title" [id]="id + '-title'">
+    {{ title() | translate }}
+  </h3>
+
+  <!-- Every tradition on one scale: the line starts at 50, "no signs", and the bar at 82 is the decision threshold. -->
+  <div class="scale" [style.--need]="threshold">
+    <div
+      [attr.role]="rows().length > 1 ? 'tablist' : null"
+      [attr.aria-label]="rows().length > 1 ? ('evidence.closest' | translate) : null"
+      (keydown)="onKeydown($event)"
+    >
+      @for (row of rows(); track row.key) {
+        @let current = row.key === selected()?.key;
+        <button
+          #tab
+          type="button"
+          class="score"
+          [class.score--current]="current && rows().length > 1"
+          [class.score--passed]="row.passed"
+          [attr.role]="rows().length > 1 ? 'tab' : null"
+          [attr.aria-selected]="rows().length > 1 ? current : null"
+          [attr.aria-controls]="rows().length > 1 ? id + '-panel' : null"
+          [disabled]="rows().length === 1"
+          [tabindex]="current ? 0 : -1"
+          (click)="choose(row.key)"
+        >
+          <span class="score__name">{{ row.name }}</span>
+          <span class="score__track" aria-hidden="true">
+            <span class="score__line" [style.--at]="row.position"></span>
+            <span class="score__marker" [style.--at]="row.position"></span>
+          </span>
+          <span class="score__value">
+            <span aria-hidden="true">{{ row.score }}</span>
+            <span class="visually-hidden">{{ 'evidence.points' | translate: { score: row.score } }}</span>
+          </span>
+        </button>
+      }
     </div>
-    <div class="header-decoration">
-      <span class="pattern">✧</span>
-      <span class="pattern">◇</span>
-      <span class="pattern">✧</span>
-    </div>
+    <p class="scale__key">
+      <span class="scale__start">{{ 'evidence.scaleStart' | translate }}</span>
+      <span class="scale__need">{{ 'evidence.scaleNeed' | translate }}</span>
+    </p>
+    @if (rows().length === 1) {
+      <p class="evidence__note">{{ 'evidence.alone' | translate }}</p>
+    }
   </div>
 
-  <!-- Tabs Content -->
-  <div class="tabs-container">
-    <mat-tab-group animationDuration="300ms" class="heritage-tabs">
-      <!-- Chart Tab -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <div class="tab-label">
-            <mat-icon>bar_chart</mat-icon>
-            <span>{{ 'EXPLANATION.tabs.probabilityChart' | translate }}</span>
-          </div>
-        </ng-template>
-        
-        <div class="tab-content">
-          <div class="chart-wrapper">
-            <div #chartContainer id="chart" class="chart-container"></div>
-          </div>
-        </div>
-      </mat-tab>
-      
-      <!-- Visual Rules Tab - Now with Graph -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <div class="tab-label">
-            <mat-icon>hub</mat-icon>
-            <span>{{ 'EXPLANATION.tabs.relationGraph' | translate }}</span>
-          </div>
-        </ng-template>
-        
-        <div class="tab-content">
-          <div class="graph-section">
-            @if (festivalService.hasResults() && graphNodes.length > 0) {
-              <!-- Graph Stats -->
-              <div class="graph-stats">
-                <div class="stat-item">
-                  <span class="stat-icon">🎪</span>
-                  <span class="stat-value">{{ graphStats.festivals }}</span>
-                  <span class="stat-label">{{ 'EXPLANATION.graph.festivals' | translate }}</span>
-                </div>
-                <div class="stat-item">
-                  <span class="stat-icon">🔍</span>
-                  <span class="stat-value">{{ graphStats.features }}</span>
-                  <span class="stat-label">{{ 'EXPLANATION.graph.features' | translate }}</span>
-                </div>
-                <div class="stat-item satisfied">
-                  <span class="stat-icon">✓</span>
-                  <span class="stat-value">{{ graphStats.satisfiedLinks }}</span>
-                  <span class="stat-label">{{ 'EXPLANATION.graph.detected' | translate }}</span>
-                </div>
-                <div class="stat-item unsatisfied">
-                  <span class="stat-icon">✗</span>
-                  <span class="stat-value">{{ graphStats.unsatisfiedLinks }}</span>
-                  <span class="stat-label">{{ 'EXPLANATION.graph.notDetected' | translate }}</span>
-                </div>
-              </div>
-              
-              <!-- Graph Container -->
-              <div class="graph-wrapper">
-                <div #graphContainer id="graph" class="graph-container"></div>
-                <div class="graph-instructions">
-                  <span class="instruction">
-                    <mat-icon>pan_tool</mat-icon>
-                    {{ 'EXPLANATION.graph.instructions.drag' | translate }}
-                  </span>
-                  <span class="instruction">
-                    <mat-icon>zoom_in</mat-icon>
-                    {{ 'EXPLANATION.graph.instructions.zoom' | translate }}
-                  </span>
-                  <span class="instruction">
-                    <mat-icon>touch_app</mat-icon>
-                    {{ 'EXPLANATION.graph.instructions.click' | translate }}
-                  </span>
-                  <span class="instruction">
-                    <mat-icon>ads_click</mat-icon>
-                    {{ 'EXPLANATION.graph.instructions.dblclick' | translate }}
-                  </span>
-                </div>
-              </div>
-              
-              <!-- Legend -->
-              <div class="graph-legend">
-                <div class="legend-item">
-                  <span class="legend-symbol festival"></span>
-                  <span>{{ 'EXPLANATION.legend.festival' | translate }}</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-symbol satisfied"></span>
-                  <span>{{ 'EXPLANATION.legend.satisfied' | translate }}</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-symbol unsatisfied"></span>
-                  <span>{{ 'EXPLANATION.legend.unsatisfied' | translate }}</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-line green"></span>
-                  <span>{{ 'EXPLANATION.legend.greenLine' | translate }}</span>
-                </div>
-                <div class="legend-item">
-                  <span class="legend-line red"></span>
-                  <span>{{ 'EXPLANATION.legend.redLine' | translate }}</span>
-                </div>
-              </div>
-            } @else {
-              <div class="empty-state">
-                <div class="empty-illustration">
-                  <span class="main-icon">🕸️</span>
-                  <span class="orbit-icon">🔍</span>
-                </div>
-                <h5>{{ 'EXPLANATION.empty.graphTitle' | translate }}</h5>
-                <p>{{ 'EXPLANATION.empty.graphSubtitle' | translate }}</p>
-              </div>
+  @if (ledger(); as ledger) {
+    <div
+      class="ledger"
+      [id]="id + '-panel'"
+      [attr.role]="rows().length > 1 ? 'tabpanel' : null"
+      [attr.aria-label]="rows().length > 1 ? ledger.name : null"
+    >
+      <p class="ledger__count">
+        {{ 'evidence.count' | translate: { found: ledger.found.length, total: ledger.total, name: ledger.name } }}
+      </p>
+      <div class="ledger__head" aria-hidden="true">
+        <span>{{ 'evidence.sign' | translate }}</span>
+        <span>{{ 'evidence.weight' | translate }}</span>
+      </div>
+      <ul>
+        @for (row of ledger.found; track $index) {
+          <li class="sign">
+            <span class="mark mark--found" [style.--i]="$index"></span>
+            <span class="sign__text">
+              <span class="visually-hidden">{{ 'evidence.found' | translate }}: </span>{{ row.text }}
+              @if (row.key) { <span class="sign__kind">{{ 'evidence.key' | translate }}</span> }
+            </span>
+            <span class="sign__weight">
+              <span class="visually-hidden">{{ 'evidence.weight' | translate }} </span>{{ row.weight }}
+            </span>
+          </li>
+        }
+        @for (row of ledger.missingKey; track $index) {
+          <li class="sign sign--missing">
+            <span class="mark"></span>
+            <span class="sign__text">
+              <span class="visually-hidden">{{ 'evidence.missing' | translate }}: </span>{{ row.text }}
+              <span class="sign__kind">{{ 'evidence.key' | translate }}</span>
+            </span>
+            <span class="sign__weight">
+              <span class="visually-hidden">{{ 'evidence.weight' | translate }} </span>{{ row.weight }}
+            </span>
+          </li>
+        }
+      </ul>
+      @if (ledger.rest.length) {
+        <details class="rest">
+          <summary class="rest__toggle">
+            {{ 'evidence.rest' | translate: { count: ledger.rest.length } }}<app-icon name="chevron" />
+          </summary>
+          <ul>
+            @for (row of ledger.rest; track $index) {
+              <li class="sign sign--missing">
+                <span class="mark"></span>
+                <span class="sign__text">
+                  <span class="visually-hidden">{{ 'evidence.missing' | translate }}: </span>{{ row.text }}
+                </span>
+                <span class="sign__weight">
+                  <span class="visually-hidden">{{ 'evidence.weight' | translate }} </span>{{ row.weight }}
+                </span>
+              </li>
             }
-          </div>
-        </div>
-      </mat-tab>
-      
-      <!-- Chat Analysis Tab -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <div class="tab-label">
-            <mat-icon>forum</mat-icon>
-            <span>{{ 'EXPLANATION.tabs.chatAnalysis' | translate }}</span>
-          </div>
-        </ng-template>
-        
-        <div class="tab-content">
-          <div class="rules-section">
-            <div class="section-header">
-              <span class="section-icon">💬</span>
-              <h4>{{ 'EXPLANATION.chat.sectionTitle' | translate }}</h4>
-            </div>
-            
-            @if (chatRules.length > 0) {
-              <div class="rules-grid">
-                @for (rule of chatRules; track rule.keyword) {
-                  <div class="rule-card chat-rule">
-                    <div class="rule-status boost">
-                      <mat-icon>auto_awesome</mat-icon>
-                    </div>
-                    <div class="rule-content">
-                      <h5>{{ rule.keyword }}</h5>
-                      <p>{{ rule.impact }}</p>
-                    </div>
-                    <div class="rule-badge boost">
-                      +{{ rule.boost }}%
-                    </div>
-                  </div>
-                }
-              </div>
-            } @else {
-              <div class="empty-state">
-                <div class="empty-illustration">
-                  <span class="main-icon">💭</span>
-                  <span class="orbit-icon">✨</span>
-                </div>
-                <h5>{{ 'EXPLANATION.empty.chatTitle' | translate }}</h5>
-                <p>{{ 'EXPLANATION.empty.chatSubtitle' | translate }}</p>
-              </div>
-            }
-          </div>
-        </div>
-      </mat-tab>
-    </mat-tab-group>
-  </div>
-</div>
+          </ul>
+        </details>
+      }
+    </div>
+  }
+
+  @if (answers().length) {
+    <div class="answers">
+      <p class="answers__title">{{ 'evidence.youSaid' | translate }}</p>
+      <ul>
+        @for (answer of answers(); track answer.text) {
+          <li>{{ answer.text }}</li>
+        }
+      </ul>
+      <p class="evidence__note">{{ 'evidence.youSaidNote' | translate }}</p>
+    </div>
+  }
+</section>

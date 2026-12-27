@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+.plate {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3; // locked, so nothing moves when the picture arrives
+  overflow: hidden;
+  background: var(--board);
+}
+
+.plate__image {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.plate__pending {
+  max-inline-size: 80%;
+  color: var(--ink-soft);
+  font-size: var(--text-md);
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.plate--large .plate__pending {
+  font-size: var(--text-xl);
+}
+
+.plate__caption {
+  padding-block-start: var(--space-3);
+  color: var(--caption, var(--ink-soft));
+  font-size: var(--text-xs);
+}
