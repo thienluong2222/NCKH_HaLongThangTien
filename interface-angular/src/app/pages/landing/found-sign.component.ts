@@ -6,6 +6,7 @@ import type { Area } from '../../data/landing';
  * Goes inside a positioned box that has exactly the shape of the picture. Text next to the picture says the same.
  *
  * Classes for the label: "end" lets it grow to the left, "below" and "inside" move it when there is no room above.
+ * --label-top: how much of the frame is cut off at the top, so that a label inside it stays in view.
  */
 @Component({
   selector: 'app-found-sign',
@@ -32,7 +33,7 @@ import type { Area } from '../../data/landing';
     }
     :host(.end) .sign-label { left: auto; right: calc(-1 * var(--frame)); }
     :host(.below) .sign-label { top: 100%; bottom: auto; }
-    :host(.inside) .sign-label { top: 0; bottom: auto; left: 0; }
+    :host(.inside) .sign-label { top: var(--label-top, 0); bottom: auto; left: 0; }
   `,
   host: {
     'aria-hidden': 'true',

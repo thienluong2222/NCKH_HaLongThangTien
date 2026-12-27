@@ -68,8 +68,9 @@ export class RecordFieldsComponent {
     add('time', [entry.time ? this.i18n.pick(entry.time) : unknown]);
     const registrations = entry.registrations.map(({ scope, decision, date }) => {
       const place = scope ? `${this.i18n.pick(scope)}: ` : '';
-      const [before, after] = this.i18n.text('record.registration', { decision, date: this.i18n.date(date) }).split(decision);
-      return [place + before, decision, after];
+      const number = this.i18n.name(decision);
+      const [before, after] = this.i18n.text('record.registration', { decision: number, date: this.i18n.date(date) }).split(number);
+      return [place + before, number, after];
     });
     add('registered', ...(registrations.length ? registrations : [[unknown]]));
     if (entry.unesco) add('unesco', [this.i18n.pick(entry.unesco)]);

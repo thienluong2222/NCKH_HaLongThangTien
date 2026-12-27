@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { PhotoCreditComponent } from '../../../components/photo-credit/photo-credit.component';
 import { PictureComponent } from '../../../components/picture/picture.component';
 import { PICTURES } from '../../../data/pictures';
 import { LINKS, TEAM } from '../../../data/school';
@@ -11,7 +10,7 @@ import { TranslationService } from '../../../services/translation.service';
 @Component({
   selector: 'app-school',
   standalone: true,
-  imports: [TranslatePipe, ArriveDirective, PhotoCreditComponent, PictureComponent],
+  imports: [TranslatePipe, ArriveDirective, PictureComponent],
   templateUrl: './school.component.html',
   styleUrl: './school.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

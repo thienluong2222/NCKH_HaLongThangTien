@@ -31,43 +31,43 @@ const ROWS: SignRow[] = [
   ['xe dieu hanh ruoc ong', 'xe diễu hành rước Ông', 'procession float', 'Xe trang trí nhiều màu, thường chở tượng cá Ông.', 'A brightly decorated vehicle, often carrying a statue of the whale.', 'xe diễu hành rước ông'],
   ['kieu ruoc ong', 'kiệu rước Ông', 'ceremonial palanquin', 'Kiệu trang trí như bàn thờ Ông, do người mặc đồ lính khiêng.', 'Decorated like the whale altar and carried by people in soldier costume.', 'kiệu rước ông'],
   ['trang phuc linh', 'trang phục lính', 'soldier costumes', 'Trang phục lính xưa, thường cầm thương, đao hoặc cờ hội.', 'Old-style soldier dress, often with spears, sabres or festival flags.'],
-  ['ao dai truyen thong', 'áo dài truyền thống', 'traditional áo dài', 'Áo dài người chủ lễ mặc khi cúng và khi rước Ông.', 'The long tunic worn by those leading the rites and the procession.'],
+  ['ao dai truyen thong', 'áo dài truyền thống', 'traditional ao dai', 'Áo dài người chủ lễ mặc khi cúng và khi rước Ông.', 'The long tunic worn by those leading the rites and the procession.'],
   ['ban tho ong', 'bàn thờ Ông', 'whale altar', 'Nơi thờ cá Ông (cá voi), có hương đèn, hoa quả, lễ vật.', 'The altar to the whale, with incense, lamps, fruit and offerings.', 'bàn thờ ông'],
-  ['trang phuc le hoi', 'trang phục lễ hội', 'ceremonial festival dress', 'Trang phục của lễ Nghinh Ông, đầu đội mũ tế.', 'Worn with a ritual hat at the Nghinh Ông festival.'],
+  ['trang phuc le hoi', 'trang phục lễ hội', 'ceremonial festival dress', 'Trang phục của lễ Nghinh Ông, đầu đội mũ tế.', 'Worn with a ritual hat at the Nghinh Ong festival.'],
   ['tau bien', 'tàu biển', 'sea-going boats', 'Tàu đánh cá treo cờ hội hoặc băng rôn.', 'Fishing boats dressed with festival flags or banners.'],
   ['trong', 'trống', 'drum'],
   ['cong lang ong', 'cổng lăng Ông', 'whale temple gate', 'Cổng tam quan dẫn vào nơi thờ Ông.', 'The three-arched gate to the whale temple.', 'cổng lăng ông'],
   ['lan su rong', 'lân sư rồng', 'lion and dragon dancers', 'Đội múa lân, rồng biểu diễn trong những ngày lễ.', 'Troupes that perform throughout the festival.'],
 
   // Chợ nổi Cái Răng
-  ['cay beo', 'cây bẹo', 'sample pole (cây bẹo)', 'Cột tre treo hàng mẫu để người mua nhìn thấy từ xa.', 'A bamboo pole hung with samples, so buyers can see from afar what a boat sells.'],
+  ['cay beo', 'cây bẹo', 'sample pole (cay beo)', 'Cột tre treo hàng mẫu để người mua nhìn thấy từ xa.', 'A bamboo pole hung with samples, so buyers can see from afar what a boat sells.'],
   ['thuyen', 'thuyền', 'boats', 'Ghe, xuồng, vỏ lãi hoặc thuyền du lịch trên sông.', 'Sampans, cargo boats or tour boats on the river.'],
 
   // Đờn ca tài tử
-  ['dan kim', 'đàn kìm', 'moon lute (đàn kìm)', 'Đàn hai dây, còn gọi là đàn nguyệt.', 'A two-stringed lute, also called đàn nguyệt.'],
+  ['dan kim', 'đàn kìm', 'moon lute (dan kim)', 'Đàn hai dây, còn gọi là đàn nguyệt.', 'A two-stringed lute, also called dan nguyet.'],
   ['dan guitar', 'guitar phím lõm', 'scalloped-fret guitar', 'Guitar sáu dây, phím khoét lõm.', 'A six-string guitar with scooped-out frets.', 'đàn guitar'],
-  ['dan bau', 'đàn bầu', 'one-string zither (đàn bầu)', 'Đàn chỉ có một dây chính.', 'A zither with a single main string.'],
-  ['dan ty ba', 'đàn tỳ bà', 'pear-shaped lute (đàn tỳ bà)', 'Đàn bốn dây, thân hình quả bầu.', 'A four-stringed lute with a gourd-shaped body.'],
-  ['dan tam', 'đàn tam', 'three-string lute (đàn tam)', 'Giữ nền hòa âm cho người hát.', 'Holds the harmony under the singer.'],
+  ['dan bau', 'đàn bầu', 'one-string zither (dan bau)', 'Đàn chỉ có một dây chính.', 'A zither with a single main string.'],
+  ['dan ty ba', 'đàn tỳ bà', 'pear-shaped lute (dan ty ba)', 'Đàn bốn dây, thân hình quả bầu.', 'A four-stringed lute with a gourd-shaped body.'],
+  ['dan tam', 'đàn tam', 'three-string lute (dan tam)', 'Giữ nền hòa âm cho người hát.', 'Holds the harmony under the singer.'],
   ['sao', 'sáo', 'bamboo flute', 'Sáo trúc bảy lỗ.', 'A bamboo flute with seven holes.'],
-  ['dan tranh', 'đàn tranh', 'long zither (đàn tranh)', 'Đàn 17 đến 25 dây, gảy bằng móng.', 'A zither with 17 to 25 plucked strings.'],
+  ['dan tranh', 'đàn tranh', 'long zither (dan tranh)', 'Đàn 17 đến 25 dây, gảy bằng móng.', 'A zither with 17 to 25 plucked strings.'],
 
   // Nhạc ngũ âm
   ['ken srolay pin-piet', 'kèn Srolay Pin Peat', 'reed pipe (srolay pin peat)', 'Nhạc cụ hơi, làm dịu âm sắc cả dàn nhạc.', 'The wind instrument that softens the whole ensemble.', 'kèn Srolay pin-piet'],
-  ['dan sat ro-niet-dek', 'đàn sắt Rôneat Đek', 'metal-bar xylophone (rôneat đek)', 'Thanh đàn bằng sắt pha đồng, tiếng trong như chuông.', 'Bars of iron and copper alloy with a bell-like sound.', 'đàn sắt Ro-niet-dek'],
+  ['dan sat ro-niet-dek', 'đàn sắt Rôneat Đek', 'metal-bar xylophone (roneat dek)', 'Thanh đàn bằng sắt pha đồng, tiếng trong như chuông.', 'Bars of iron and copper alloy with a bell-like sound.', 'đàn sắt Ro-niet-dek'],
   ['dan cong coung-tuoch coung-thom', 'dàn cồng Coung Touch, Coung Thom', 'gong circles (coung touch, coung thom)', '16 chiếc cồng có núm, xếp thành hình bán nguyệt.', 'Sixteen knobbed gongs set in a half circle.', 'đàn cồng Coung-tuoch Coung-thom'],
-  ['dan thuyen ro niet ek', 'đàn thuyền Rôneat Ek', 'boat-shaped xylophone (rôneat ek)', 'Đàn gỗ hình thuyền, giữ giai điệu chính.', 'A wooden xylophone shaped like a boat; it carries the melody.', 'đàn thuyền Ro niet ek'],
+  ['dan thuyen ro niet ek', 'đàn thuyền Rôneat Ek', 'boat-shaped xylophone (roneat ek)', 'Đàn gỗ hình thuyền, giữ giai điệu chính.', 'A wooden xylophone shaped like a boat; it carries the melody.', 'đàn thuyền Ro niet ek'],
   ['trong lon sakho-thom', 'trống lớn Sakho Thom', 'large drums (sakho thom)', 'Trống lớn, thường đi một cặp: một trầm, một bổng.', 'Large drums, usually a pair: one low, one high.', 'trống lớn Sakho-thom'],
   ['trong nho kha-so-sompho', 'trống nhỏ Kha-so-sompho', 'small two-headed drum (sompho)', 'Trống hình ống, bịt da hai đầu.', 'A tube-shaped drum with skin at both ends.'],
   ['trang phuc khmer', 'trang phục Khmer', 'Khmer dress', 'Trang phục truyền thống nhạc công mặc khi biểu diễn.', 'Traditional dress worn by the musicians.'],
 
   // Kỳ Yên
-  ['nghe si hat boi', 'nghệ sĩ hát bội', 'hát bội performers', 'Đào kép hát bội trong lễ Đại bội.', 'Costumed actors of classical Vietnamese opera.'],
+  ['nghe si hat boi', 'nghệ sĩ hát bội', 'hat boi performers', 'Đào kép hát bội trong lễ Đại bội.', 'Costumed actors of classical Vietnamese opera.'],
   ['mua lan', 'múa lân', 'lion dance', 'Đội múa lân ở sân đình.', 'Performed in the courtyard of the communal house.'],
-  ['ban tho dinh binh thuy', 'bàn thờ đình Bình Thủy', 'altar of the Bình Thủy house', undefined, undefined, 'bàn thờ Đình Bình Thủy'],
-  ['ao dai', 'áo dài', 'áo dài', 'Áo dài của những người chủ trì lễ.', 'Long tunics worn by those leading the rites.'],
-  ['le phuc ky yen', 'lễ phục Kỳ Yên', 'Kỳ Yên ceremonial robes', 'Áo lễ màu đỏ vàng, đi cùng mũ cao.', 'Red and gold robes worn with a tall hat.'],
-  ['le vat ky yen', 'lễ vật Kỳ Yên', 'Kỳ Yên offerings', 'Lễ vật dâng Thần, trong đó có heo trắng.', 'Offerings to the deity, including a white pig.'],
+  ['ban tho dinh binh thuy', 'bàn thờ đình Bình Thủy', 'altar of the Binh Thuy house', undefined, undefined, 'bàn thờ Đình Bình Thủy'],
+  ['ao dai', 'áo dài', 'ao dai', 'Áo dài của những người chủ trì lễ.', 'Long tunics worn by those leading the rites.'],
+  ['le phuc ky yen', 'lễ phục Kỳ Yên', 'Ky Yen ceremonial robes', 'Áo lễ màu đỏ vàng, đi cùng mũ cao.', 'Red and gold robes worn with a tall hat.'],
+  ['le vat ky yen', 'lễ vật Kỳ Yên', 'Ky Yen offerings', 'Lễ vật dâng Thần, trong đó có heo trắng.', 'Offerings to the deity, including a white pig.'],
 
   // Ok Om Bok
   ['ok om bok', 'tên lễ hội Ok Om Bok', 'the words “Ok Om Bok”', 'Tên lễ hội viết trên băng rôn hoặc sân khấu.', 'The festival’s name on a banner or stage.', 'Ok Bom Bóc'],
@@ -79,7 +79,7 @@ const ROWS: SignRow[] = [
   ['khoai', 'khoai', 'yams and tubers', 'Đĩa khoai trên bàn thờ cúng trăng.', 'Served on plates on the altar for the moon.'],
   ['cong tre', 'cổng tre', 'bamboo arch', 'Cổng tre trang trí của bàn thờ cúng trăng.', 'The decorated arch over the moon altar.'],
   ['cau con ong', 'cau con ong', 'strings of areca nut', 'Xâu cau treo trên cổng tre.', 'Hung from the bamboo arch.'],
-  ['trong chhay-dam', 'trống Chhay-dăm', 'chhay-dăm drum', 'Trống dùng khi biểu diễn các điệu múa Khmer.', 'Played in Khmer dance performances.', 'trống Chhay-dam'],
+  ['trong chhay-dam', 'trống Chhay-dăm', 'chhay-dam drum', 'Trống dùng khi biểu diễn các điệu múa Khmer.', 'Played in Khmer dance performances.', 'trống Chhay-dam'],
   ['nguoi mua', 'người múa', 'dancers', 'Người múa các điệu múa Khmer.', 'People performing Khmer dances.'],
   ['chay', 'chày', 'pestle', 'Chày giã cốm.', 'Used to pound the young rice.'],
   ['coi', 'cối', 'mortar', 'Cối giã cốm.', 'Holds the young rice while it is pounded.'],
@@ -87,8 +87,8 @@ const ROWS: SignRow[] = [
 
   // Chôl Chnăm Thmây
   ['nui cat', 'núi cát', 'sand mounds', 'Núi cát đắp trong dịp Tết.', 'Built up as a New Year ritual.'],
-  ['choi chnam thmay', 'tên Tết Chôl Chnăm Thmây', 'the words “Chôl Chnăm Thmây”', 'Tên Tết viết trên băng rôn hoặc sân khấu.', 'The New Year’s name on a banner or stage.', 'Chol Chnam Thmay'],
-  ['nguoi mua chan', 'người múa chằn', 'chằn dancers', 'Đeo mặt nạ chằn, dẫn đầu đoàn đi quanh chùa.', 'Masked giants who lead the walk around the pagoda.'],
+  ['choi chnam thmay', 'tên Tết Chôl Chnăm Thmây', 'the words “Chol Chnam Thmay”', 'Tên Tết viết trên băng rôn hoặc sân khấu.', 'The New Year’s name on a banner or stage.', 'Chol Chnam Thmay'],
+  ['nguoi mua chan', 'người múa chằn', 'chan dancers', 'Đeo mặt nạ chằn, dẫn đầu đoàn đi quanh chùa.', 'Masked giants who lead the walk around the pagoda.'],
   ['tuong phat', 'tượng Phật', 'Buddha statue', 'Đặt ngoài trời hoặc trong chánh điện.', 'Placed outdoors or in the main hall.'],
   ['co phat dan', 'cờ Phật đản', 'Buddhist flags', 'Treo ở cổng và khu vực tổ chức.', 'Hung at the gate and around the grounds.'],
   ['chua', 'chùa', 'pagoda', 'Nơi diễn ra phần lớn lễ hội.', 'Where most of the celebration takes place.'],
@@ -97,7 +97,7 @@ const ROWS: SignRow[] = [
   ['nha su', 'nhà sư', 'monks', 'Nhà sư chủ trì các nghi lễ.', 'Monks leading the rites.'],
   ['than 3 mat', 'tượng thần ba mặt', 'three-faced deity', 'Tượng đầu vị thần, đi cùng đoàn người đi cúng.', 'A sculpted head carried by the procession.', 'thần 3 mặt'],
   ['du ruoc doan', 'dù rước đoàn', 'procession parasol', 'Dù màu vàng ở đầu đoàn rước.', 'The yellow parasol at the head of the procession.'],
-  ['banh gung', 'bánh gừng', 'bánh gừng (New Year cakes)', 'Bánh người Khmer thường làm vào dịp Tết.', 'Cakes Khmer families make for the New Year.'],
+  ['banh gung', 'bánh gừng', 'banh gung (New Year cakes)', 'Bánh người Khmer thường làm vào dịp Tết.', 'Cakes Khmer families make for the New Year.'],
   ['banh num kha mos', 'bánh num kha-mos', 'num kha mos cakes', 'Bánh riêng của ngày Tết Khmer.', 'A cake particular to the Khmer New Year.', 'bánh num kha mos'],
 
   // Dù Kê

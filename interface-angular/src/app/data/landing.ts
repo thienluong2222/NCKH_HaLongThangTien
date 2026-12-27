@@ -31,7 +31,7 @@ export const SCENES: Scene[] = [
   {
     picture: PICTURES.caiRang,
     sign: POLE,
-    lines: { vi: ['Thấy', 'biết chợ nổi', 'Cái Răng.'], en: ['See the', 'know it’s', 'Cái Răng.'] },
+    lines: { vi: ['Thấy', 'biết chợ nổi', 'Cái Răng.'], en: ['See the', 'know it’s', 'Cai Rang floating market.'] },
     areas: [
       { x: 53.72, y: 8.45, w: 11.11, h: 47.84, name: POLE },
       { x: 76.96, y: 0.4, w: 4.81, h: 57.13, name: POLE },
@@ -40,7 +40,7 @@ export const SCENES: Scene[] = [
   {
     picture: PICTURES.palanquin,
     sign: PALANQUIN,
-    lines: { vi: ['Thấy', 'biết lễ hội', 'Nghinh Ông.'], en: ['See the', 'know it’s', 'Nghinh Ông.'] },
+    lines: { vi: ['Thấy', 'biết lễ hội', 'Nghinh Ông.'], en: ['See the', 'know it’s', 'Nghinh Ong festival.'] },
     areas: [
       { x: 22.61, y: 20.38, w: 37.04, h: 78.45, name: PALANQUIN },
       { x: 1.42, y: 45, w: 20.03, h: 50.31, name: SOLDIER },
@@ -50,7 +50,7 @@ export const SCENES: Scene[] = [
   {
     picture: PICTURES.gongs,
     sign: GONGS,
-    lines: { vi: ['Thấy', 'biết nhạc', 'ngũ âm.'], en: ['See the', 'know it’s', 'ngũ âm.'] },
+    lines: { vi: ['Thấy', 'biết nhạc', 'ngũ âm.'], en: ['See the', 'know it’s', 'Ngu am music.'] },
     areas: [
       { x: 21.52, y: 41.72, w: 51.94, h: 48.68, name: GONG_CIRCLE },
       { x: 13.72, y: 26.85, w: 32.5, h: 23.72, name: GONG_CIRCLE },

@@ -15,7 +15,8 @@
   "school": {
     "university": "Can Tho University",
     "college": "College of Information and Communication Technology",
-    "collegeOther": "Trường Công\u00a0nghệ Thông\u00a0tin và\u00a0Truyền\u00a0thông"
+    "collegeOther": "Trường Công\u00a0nghệ Thông\u00a0tin và\u00a0Truyền\u00a0thông",
+    "project": "Developing advanced artificial intelligence algorithms for the preservation and analysis of intangible culture in the Mekong\u00a0Delta"
   },
   "credit": {
     "photo": "Photo:",
@@ -35,22 +36,22 @@
     "pause": "Stop changing pictures",
     "needed": "{{score}} is enough to decide",
     "marketTitle": "Hang it, sell\u00a0it",
-    "marketLead": "At a floating market, each boat hangs a sample of what it sells from a tall pole called a cây bẹo. Buyers can tell from far away.",
-    "marketText": "Festivals have signs like that too. The palanquin belongs to Nghinh\u00a0Ông. The coconut flower vase belongs to Thác\u00a0Côn. ICHeritage looks for them in your\u00a0picture.",
+    "marketLead": "At a floating market, each boat hangs a sample of what it sells from a tall pole called a cay beo. Buyers can tell from far away.",
+    "marketText": "Festivals have signs like that too. The palanquin belongs to Nghinh\u00a0Ong. The coconut flower vase belongs to Thac\u00a0Con. ICHeritage looks for them in your\u00a0picture.",
     "marketBananas": "Bananas on their way to market.",
-    "marketAbove": "Market boats in Cần\u00a0Thơ, seen from above.",
+    "marketAbove": "Market boats in Can\u00a0Tho, seen from above.",
     "readTitle": "How it reads a picture",
     "findTitle": "Mark each thing",
     "findText": "The model knows more than a hundred kinds of things. In this photo it marks the palanquin and the soldier costumes. In a video it checks one frame per second.",
     "compareTitle": "Check the rules",
-    "compareText": "Each tradition has its own set of rules, and a telling sign counts for more. This photo meets two of the rules for Nghinh\u00a0Ông.",
+    "compareText": "Each tradition has its own set of rules, and a telling sign counts for more. This photo meets two of the rules for Nghinh\u00a0Ong.",
     "scoreTitle": "Add up the score",
     "scoreText": "The two rules add up to 1.5. On a scale to 100 that is 81\u00a0points, one short of a result. So it asks\u00a0you.",
     "sumOf": "Score for {{name}}",
     "askTitle": "It asks you before it decides",
     "askText": "The system cannot see everything in a picture. Here it has only recognised the gong circles and the small drum, which gives {{score}} points. Can you help?",
     "askQuestion": "Can you see these instruments?",
-    "askEnough": "This is Khmer ngũ\u00a0âm\u00a0music.",
+    "askEnough": "This is Khmer ngu\u00a0am\u00a0music.",
     "askNotYet": "Not enough to decide yet.",
     "galleryTitle": "What it can recognise",
     "galleryText": "Each tradition has its own record: the story, the sources and the signs the system looks for.",
@@ -60,7 +61,7 @@
     "limitsTitle": "When unsure, it does not guess",
     "limitsLead": "Anyone from the delta knows a ngo boat race at a glance. In this photo the system recognises nothing with enough certainty, so it names no tradition.",
     "limitsText": "When that happens, try another picture that clearly shows costumes, instruments or offerings. The system also only knows the heritage in this collection: a picture of another festival may get no result, or the wrong one.",
-    "project": "ICHeritage is a research project by the Hạ\u00a0Long Thăng\u00a0Tiến team at Can\u00a0Tho University.",
+    "project": "ICHeritage is built by the project team of “{{title}}” at Can\u00a0Tho University.",
     "team": "Team members",
     "collegeSite": "CICT website",
     "universitySite": "Can Tho University website",
@@ -176,7 +177,7 @@
   },
   "know": {
     "title": "Before you rely on a result",
-    "picture": "This Kỳ Yên festival is in Long Xuyên. The collection only has the one at Bình Thủy.",
+    "picture": "This Ky Yen festival is in Long Xuyen. The collection only has the one at Binh Thuy.",
     "scopeTitle": "It only knows this collection",
     "scopeText": "A picture of another festival may get no result, or be matched to whichever tradition looks most alike.",
     "notProbabilityTitle": "The score is not a probability",
@@ -226,10 +227,7 @@
   "footer": {
     "links": "Links",
     "register": "National heritage register",
-    "college": "CICT",
-    "source": "Source code on GitHub",
-    "photos": "Photo credits",
-    "photosNote": "Most photos are cropped to fit. Some are tinted or softened as backgrounds.",
-    "copyright": "© 2025 Hạ\u00a0Long Thăng\u00a0Tiến team"
+    "source": "Source code",
+    "copyright": "© 2026 Project team of “{{title}}”, Can\u00a0Tho University"
   }
 }

@@ -9,6 +9,9 @@ export type AppLanguage = 'en' | 'vi';
 
 const STORAGE_KEY = 'icheritage_lang';
 
+const withoutMarks = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+
 @Injectable({ providedIn: 'root' })
 export class TranslationService {
   private readonly translate = inject(TranslateService);
@@ -47,6 +50,11 @@ export class TranslationService {
   /** Picks the current language from a bilingual text. */
   pick(text: Bilingual): string {
     return text[this.language()];
+  }
+
+  /** A name that is stored once, in Vietnamese: a person, a newspaper, a decision. English does without the marks. */
+  name(text: string): string {
+    return this.language() === 'en' ? withoutMarks(text) : text;
   }
 
   /** "a, b và c" / "a, b or c" */

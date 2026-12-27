@@ -15,7 +15,8 @@
   "school": {
     "university": "Đại học Cần Thơ",
     "college": "Trường Công\u00a0nghệ Thông\u00a0tin và\u00a0Truyền\u00a0thông",
-    "collegeOther": "College of Information and Communication Technology"
+    "collegeOther": "College of Information and Communication Technology",
+    "project": "Nghiên\u00a0cứu phát\u00a0triển các thuật\u00a0toán trí\u00a0tuệ nhân\u00a0tạo tiên\u00a0tiến cho bảo\u00a0tồn và phân\u00a0tích văn\u00a0hóa phi\u00a0vật\u00a0thể vùng Đồng\u00a0bằng Sông\u00a0Cửu\u00a0Long"
   },
   "credit": {
     "photo": "Ảnh:",
@@ -60,7 +61,7 @@
     "limitsTitle": "Không chắc thì không\u00a0đoán",
     "limitsLead": "Đua ghe ngo, người miền Tây nhìn là biết. Với ảnh này, máy không nhận ra vật nào đủ chắc, nên nó không gọi tên di\u00a0sản.",
     "limitsText": "Khi gặp vậy, bạn thử một ảnh khác thấy rõ trang phục, nhạc cụ hoặc lễ vật. Máy cũng chỉ biết những di sản có trong bộ sưu tập này: ảnh của lễ hội khác có thể không có kết luận, hoặc bị xếp\u00a0nhầm.",
-    "project": "ICHeritage là dự án nghiên cứu khoa học của nhóm Hạ\u00a0Long Thăng\u00a0Tiến, Đại\u00a0học Cần\u00a0Thơ.",
+    "project": "ICHeritage là sản phẩm nghiên cứu của nhóm đề\u00a0tài “{{title}}”, Đại\u00a0học Cần\u00a0Thơ.",
     "team": "Thành viên nhóm",
     "collegeSite": "Trang của CICT",
     "universitySite": "Trang của Đại học Cần\u00a0Thơ",
@@ -226,10 +227,7 @@
   "footer": {
     "links": "Liên kết",
     "register": "Danh mục di sản quốc gia",
-    "college": "CICT",
-    "source": "Mã nguồn trên GitHub",
-    "photos": "Nguồn ảnh",
-    "photosNote": "Phần lớn ảnh được cắt cho vừa khung. Một số ảnh nền được phủ màu hoặc làm mờ.",
-    "copyright": "© 2025 nhóm Hạ\u00a0Long Thăng\u00a0Tiến"
+    "source": "Mã nguồn",
+    "copyright": "© 2026 Nhóm đề\u00a0tài “{{title}}”, Đại\u00a0học Cần\u00a0Thơ"
   }
 }

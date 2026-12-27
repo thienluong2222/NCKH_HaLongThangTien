@@ -18,9 +18,11 @@
   overflow: hidden; // the label crosses it on its way to the headline
   view-timeline-name: --hero;
 
+  // The first screen ends below the button; the picture takes what the text leaves of it.
   @media (max-width: 59.99rem) {
     display: flex;
     flex-direction: column;
+    min-block-size: calc(100svh - var(--head) + 5.5rem);
   }
 
   @media (min-width: 60rem) {
@@ -35,7 +37,9 @@
   background: var(--ink);
 
   @media (max-width: 59.99rem) {
-    block-size: clamp(11rem, calc(100svh - 32rem), 27rem);
+    flex: 1;
+    min-block-size: 11rem;
+    max-block-size: 27rem;
   }
 
   @media (min-width: 60rem) {
@@ -117,6 +121,7 @@
 }
 
 .found--sign {
+  z-index: 1; // its label stays in front of the other frames
   --frame: 3px;
   --label-size: clamp(min(1rem, 5vw), 1.4vw, 1.25rem);
   border-color: var(--found);
@@ -128,6 +133,10 @@
 
 .credit {
   inset-inline-end: 0;
+}
+
+.credit--start {
+  inset-inline: 0 auto;
 }
 
 .banner {
@@ -150,6 +159,7 @@
 
 .headlines {
   display: grid;
+  align-items: end; // a shorter headline stays next to the paragraph
   // The longest line is a little under seven times as wide as the letters are high.
   font-size: min(11.4vw, 4rem);
   line-height: 1.15;
@@ -159,6 +169,11 @@
   @media (min-width: 60rem) {
     font-size: min(calc(var(--column) / 6.9), 8.5svh);
     line-height: 1.17;
+
+    // In English the names are longer and take two lines, so five lines share the height above the paragraph.
+    &:lang(en) {
+      font-size: clamp(2.4rem, calc(14.8svh - 3.24rem), calc(var(--column) / 6.9));
+    }
   }
 }
 
@@ -168,6 +183,10 @@
 
   > span {
     display: block;
+  }
+
+  > :last-child {
+    white-space: normal; // the name of the tradition may take two lines
   }
 
   i {

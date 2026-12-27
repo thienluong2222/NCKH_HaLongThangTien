@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PhotoCreditComponent } from '../../components/photo-credit/photo-credit.component';
 import { PictureComponent } from '../../components/picture/picture.component';
 import { PICTURES } from '../../data/pictures';
 import { TranslationService } from '../../services/translation.service';
@@ -9,7 +10,7 @@ import { setPageTitle } from '../../utils/page-title';
 @Component({
   selector: 'app-not-found',
   standalone: true,
-  imports: [RouterLink, TranslatePipe, PictureComponent],
+  imports: [RouterLink, TranslatePipe, PhotoCreditComponent, PictureComponent],
   template: `
     <section class="title-band on-blue missing" aria-labelledby="missing-title">
       <app-picture class="title-band__picture" [picture]="river" [decorative]="true" sizes="(min-width: 42rem) 100vw, 75vw" load="first" />
@@ -21,10 +22,12 @@ import { setPageTitle } from '../../utils/page-title';
           <a class="link" routerLink="/heritage">{{ 'notFound.library' | translate }}</a>
         </div>
       </div>
+      <p class="credit"><app-photo-credit [photo]="river.photo" /></p>
     </section>
   `,
   styles: `
     .missing { display: grid; align-items: center; min-block-size: min(38rem, calc(100svh - var(--head))); }
+    .credit { inset-inline-end: 0; }
     .missing__text { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: var(--space-4); }
     .missing__actions {
       display: flex;

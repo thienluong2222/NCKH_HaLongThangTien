@@ -19,9 +19,9 @@ export interface Picture {
   height: number;
   /** What can be seen, for people who cannot see it. */
   alt: Bilingual;
-  /** What it is a picture of, in a few words: the caption, and the entry in the list of photo credits. */
+  /** What it is a picture of, in a few words: the caption. */
   subject: Bilingual;
-  /** Missing for a picture made with AI. */
+  /** Missing for a picture made with AI, and while nobody knows who took it. */
   photo?: Photo;
 }
 
@@ -51,7 +51,7 @@ const CC0: Licence = { name: 'CC0', url: 'https://creativecommons.org/publicdoma
 /** The photograph of a record, used in another shape. */
 const photoOf = (slug: string) => heritageBySlug(slug)!.photo!;
 
-/** Every photograph besides the pictures of the records themselves. The footer lists them all with their credits. */
+/** Every photograph besides the pictures of the records themselves. */
 export const PICTURES = {
   // The photographs of five records, uncropped.
   caiRang: {
@@ -60,9 +60,9 @@ export const PICTURES = {
     height: 1727,
     alt: {
       vi: 'Ghe hàng ở chợ nổi Cái Răng. Hai cây bẹo cao vượt lên nền trời, một cây treo khoai, một cây treo trái cây.',
-      en: 'Trading boats at Cái Răng floating market. Two sample poles rise into the sky, one hung with root vegetables, one with fruit.',
+      en: 'Trading boats at Cai Rang floating market. Two sample poles rise into the sky, one hung with root vegetables, one with fruit.',
     },
-    subject: { vi: 'Chợ nổi Cái Răng', en: 'Cái Răng floating market' },
+    subject: { vi: 'Chợ nổi Cái Răng', en: 'Cai Rang floating market' },
     photo: photoOf('cai-rang-floating-market'),
   },
   palanquin: {
@@ -73,7 +73,7 @@ export const PICTURES = {
       vi: 'Đoàn người mặc đồ lính vàng đỏ khiêng kiệu rước Ông, hai bên là tàn đỏ thêu rồng.',
       en: 'Bearers in yellow and red soldier costumes carry the palanquin between red canopies embroidered with dragons.',
     },
-    subject: { vi: 'Kiệu rước Ông', en: 'The palanquin of Nghinh Ông' },
+    subject: { vi: 'Kiệu rước Ông', en: 'The palanquin of Nghinh Ong' },
     photo: photoOf('nghinh-ong-festival'),
   },
   gongs: {
@@ -82,9 +82,9 @@ export const PICTURES = {
     height: 1589,
     alt: {
       vi: 'Dàn nhạc ngũ âm bày trên bục đỏ. Phía trước là hai dàn cồng xếp vòng tròn, phía sau có trống nhỏ, hai trống lớn, đàn thuyền và đàn sắt.',
-      en: 'A ngũ âm ensemble on a red platform. Two circles of gongs in front; behind them a small drum, two large drums, a boat-shaped xylophone and a metal-bar xylophone.',
+      en: 'A ngu am ensemble on a red platform. Two circles of gongs in front; behind them a small drum, two large drums, a boat-shaped xylophone and a metal-bar xylophone.',
     },
-    subject: { vi: 'Dàn nhạc ngũ âm', en: 'Ngũ âm ensemble' },
+    subject: { vi: 'Dàn nhạc ngũ âm', en: 'Ngu am ensemble' },
     photo: photoOf('ngu-am-music'),
   },
   moonLute: {
@@ -95,7 +95,7 @@ export const PICTURES = {
       vi: 'Hai nghệ nhân lớn tuổi mặc áo gấm dưới gốc cây, một người ôm đàn kìm.',
       en: 'Two elderly musicians in brocade robes under a tree, one of them holding a moon lute.',
     },
-    subject: { vi: 'Đờn ca tài tử', en: 'Đờn ca tài tử' },
+    subject: { vi: 'Đờn ca tài tử', en: 'Don ca tai tu' },
     photo: photoOf('don-ca-tai-tu-music'),
   },
   ngoRace: {
@@ -155,7 +155,7 @@ export const PICTURES = {
     },
     subject: { vi: 'Ghe chuối', en: 'Banana boat' },
     photo: {
-      taken: { vi: 'Cần Thơ', en: 'Cần Thơ' },
+      taken: { vi: 'Cần Thơ', en: 'Can Tho' },
       author: 'Quang Nguyen Vinh',
       url: 'https://www.pexels.com/photo/banana-fruits-on-boat-2134272/',
       licence: PEXELS,
@@ -171,7 +171,7 @@ export const PICTURES = {
     },
     subject: { vi: 'Ghe họp chợ, nhìn từ trên cao', en: 'Market boats from above' },
     photo: {
-      taken: { vi: 'Cần Thơ', en: 'Cần Thơ' },
+      taken: { vi: 'Cần Thơ', en: 'Can Tho' },
       author: 'Quang Nguyen Vinh',
       url: 'https://www.pexels.com/photo/people-on-boats-with-fruit-8280863/',
       licence: PEXELS,
@@ -183,9 +183,9 @@ export const PICTURES = {
     height: 1072,
     alt: {
       vi: 'Ghe đậu kín bến chợ nổi Long Xuyên dưới bầu trời hửng sáng.',
-      en: 'Boats crowd the Long Xuyên floating market under a brightening sky.',
+      en: 'Boats crowd the Long Xuyen floating market under a brightening sky.',
     },
-    subject: { vi: 'Chợ nổi Long Xuyên', en: 'Long Xuyên floating market' },
+    subject: { vi: 'Chợ nổi Long Xuyên', en: 'Long Xuyen floating market' },
     photo: {
       taken: { vi: 'An Giang, 2008', en: 'An Giang, 2008' },
       author: 'Bùi Thụy Đào Nguyên',
@@ -205,7 +205,7 @@ export const PICTURES = {
     },
     subject: { vi: 'Đoàn khiêng kiệu', en: 'The palanquin bearers' },
     photo: {
-      taken: { vi: 'Phước Hải, Bà Rịa - Vũng Tàu, 2024', en: 'Phước Hải, Bà Rịa – Vũng Tàu, 2024' },
+      taken: { vi: 'Phước Hải, Bà Rịa - Vũng Tàu, 2024', en: 'Phuoc Hai, Ba Ria – Vung Tau, 2024' },
       author: 'Lucas Tran',
       url: 'https://www.pexels.com/photo/a-group-of-people-in-yellow-and-red-costumes-27666183/',
       licence: PEXELS,
@@ -219,9 +219,9 @@ export const PICTURES = {
       vi: 'Bộ xương cá voi đặt trên bệ xanh dưới mái che đỏ, hai bên là cột quấn rồng vàng.',
       en: 'A whale skeleton on a blue plinth under a red canopy, between columns wound with golden dragons.',
     },
-    subject: { vi: 'Bộ xương cá Ông ở lăng Ông Nam Hải, Hòn Đá Bạc', en: 'Whale skeleton at the Ông Nam Hải shrine, Hòn Đá Bạc' },
+    subject: { vi: 'Bộ xương cá Ông ở lăng Ông Nam Hải, Hòn Đá Bạc', en: 'Whale skeleton at the Ong Nam Hai shrine, Hon Da Bac' },
     photo: {
-      taken: { vi: 'Cà Mau, 2014', en: 'Cà Mau, 2014' },
+      taken: { vi: 'Cà Mau, 2014', en: 'Ca Mau, 2014' },
       author: 'Bùi Thụy Đào Nguyên',
       url: 'https://commons.wikimedia.org/wiki/File:B%E1%BB%99_x%C6%B0%C6%A1ng_c%C3%A1_voi.jpg',
       licence: CC_BY_SA_3,
@@ -233,12 +233,12 @@ export const PICTURES = {
     height: 1350,
     alt: {
       vi: 'Sân đình Bình Thủy với chậu kiểng và bia đá, phía sau là ngôi đình tường vàng, mái ngói.',
-      en: 'The yard of the Bình Thủy communal house with potted trees and a stone tablet; behind it the house, yellow under a tiled roof.',
+      en: 'The yard of the Binh Thuy communal house with potted trees and a stone tablet; behind it the house, yellow under a tiled roof.',
     },
-    subject: { vi: 'Đình Bình Thủy', en: 'The Bình Thủy communal house' },
+    subject: { vi: 'Đình Bình Thủy', en: 'The Binh Thuy communal house' },
     // In the public domain, so there is no licence to link to.
     photo: {
-      taken: { vi: 'Cần Thơ', en: 'Cần Thơ' },
+      taken: { vi: 'Cần Thơ', en: 'Can Tho' },
       author: 'Bùi Thụy Đào Nguyên',
       url: 'https://commons.wikimedia.org/wiki/File:%C4%90%C3%ACnh_B%C3%ACnh_Th%E1%BB%A7y,_C%E1%BA%A7n_Th%C6%A1.jpg',
     },
@@ -251,7 +251,7 @@ export const PICTURES = {
       vi: 'Năm nghệ sĩ hát bội mặc giáp thêu, đội mão, đứng trên sân khấu màn nhung đỏ.',
       en: 'Five classical opera performers in embroidered armour and crowns on a stage hung with red velvet.',
     },
-    subject: { vi: 'Hát bội ở lễ Kỳ Yên đình Mỹ Phước, Long Xuyên', en: 'Classical opera at the Kỳ Yên festival of Mỹ Phước, Long Xuyên' },
+    subject: { vi: 'Hát bội ở lễ Kỳ Yên đình Mỹ Phước, Long Xuyên', en: 'Classical opera at the Ky Yen festival of My Phuoc, Long Xuyen' },
     photo: {
       taken: { vi: 'An Giang, 2014', en: 'An Giang, 2014' },
       author: 'Bùi Thụy Đào Nguyên',
@@ -296,11 +296,11 @@ export const PICTURES = {
     height: 1200,
     alt: {
       vi: 'Cổng chùa Âng màu vàng, chạm trổ và ghi chữ Khmer, giữa hàng cây cao.',
-      en: 'The yellow gate of Âng pagoda, carved and lettered in Khmer, among tall trees.',
+      en: 'The yellow gate of Ang pagoda, carved and lettered in Khmer, among tall trees.',
     },
-    subject: { vi: 'Cổng chùa Âng (Angkorajaborey)', en: 'The gate of Âng pagoda (Angkorajaborey)' },
+    subject: { vi: 'Cổng chùa Âng (Angkorajaborey)', en: 'The gate of Ang pagoda (Angkorajaborey)' },
     photo: {
-      taken: { vi: 'Trà Vinh', en: 'Trà Vinh' },
+      taken: { vi: 'Trà Vinh', en: 'Tra Vinh' },
       author: 'DUYTRG TRUONG',
       url: 'https://www.pexels.com/photo/gate-leading-to-angkorajaborey-pagoda-25949827/',
       licence: PEXELS,
@@ -316,7 +316,7 @@ export const PICTURES = {
     },
     subject: { vi: 'Chùa Som Rong', en: 'Som Rong pagoda' },
     photo: {
-      taken: { vi: 'Sóc Trăng', en: 'Sóc Trăng' },
+      taken: { vi: 'Sóc Trăng', en: 'Soc Trang' },
       author: 'Quang Nguyen Vinh',
       url: 'https://www.pexels.com/photo/aerial-photography-of-som-rong-pagoda-8281080/',
       licence: PEXELS,
@@ -330,9 +330,9 @@ export const PICTURES = {
       vi: 'Cây đàn nguyệt cũ, thùng tròn, cần dài, đặt trước vách gỗ trong bảo tàng.',
       en: 'An old moon lute with a round body and a long neck, displayed against a wooden panel in the museum.',
     },
-    subject: { vi: 'Đàn nguyệt, tức đàn kìm', en: 'Moon lute (đàn nguyệt or đàn kìm)' },
+    subject: { vi: 'Đàn nguyệt, tức đàn kìm', en: 'Moon lute (dan nguyet or dan kim)' },
     photo: {
-      taken: { vi: 'Bảo tàng Dân tộc học Việt Nam, Hà Nội, 2014', en: 'Vietnam Museum of Ethnology, Hà Nội, 2014' },
+      taken: { vi: 'Bảo tàng Dân tộc học Việt Nam, Hà Nội, 2014', en: 'Vietnam Museum of Ethnology, Hanoi, 2014' },
       author: 'Daderot',
       url: 'https://commons.wikimedia.org/wiki/File:Dan_nguyet_(two-stringed_lute)_-_Vietnam_Museum_of_Ethnology_-_Hanoi,_Vietnam_-_DSC02533.JPG',
       licence: CC0,
@@ -346,9 +346,9 @@ export const PICTURES = {
       vi: 'Cây đàn bầu cũ, thùng gỗ dài hình hộp, đặt dưới các cây đàn khác trong tủ trưng bày của bảo tàng.',
       en: 'An old one-string zither, a long wooden box, below other instruments in a museum display case.',
     },
-    subject: { vi: 'Đàn bầu', en: 'One-string zither (đàn bầu)' },
+    subject: { vi: 'Đàn bầu', en: 'One-string zither (dan bau)' },
     photo: {
-      taken: { vi: 'Bảo tàng Dân tộc học Việt Nam, Hà Nội, 2014', en: 'Vietnam Museum of Ethnology, Hà Nội, 2014' },
+      taken: { vi: 'Bảo tàng Dân tộc học Việt Nam, Hà Nội, 2014', en: 'Vietnam Museum of Ethnology, Hanoi, 2014' },
       author: 'Daderot',
       url: 'https://commons.wikimedia.org/wiki/File:Dan_bau_(monochord)_-_Vietnam_Museum_of_Ethnology_-_Hanoi,_Vietnam_-_DSC02538.JPG',
       licence: CC0,
@@ -361,7 +361,7 @@ export const PICTURES = {
     widths: [800, 1400, 2048],
     height: 1536,
     alt: {
-      vi: 'Nhà điều hành Trường Đại học Cần Thơ, tòa nhà xám trắng nhiều tầng bên sân lát đá và cây xanh.',
+      vi: 'Nhà điều hành Đại học Cần Thơ, tòa nhà xám trắng nhiều tầng bên sân lát đá và cây xanh.',
       en: 'The main building of Can Tho University, tall and grey-white beside a paved square and trees.',
     },
     subject: { vi: 'Nhà điều hành Đại học Cần Thơ', en: 'The main building of Can Tho University' },
@@ -389,7 +389,7 @@ export const PICTURES = {
     alt: { vi: 'Ao chùa soi bóng tháp giữa rừng cây cao.', en: 'A pagoda pond mirrors a small spire among tall trees.' },
     subject: { vi: 'Ao chùa Khmer', en: 'Khmer pagoda pond' },
     photo: {
-      taken: { vi: 'Trà Vinh', en: 'Trà Vinh' },
+      taken: { vi: 'Trà Vinh', en: 'Tra Vinh' },
       author: 'Nguyen Truong Khang',
       url: 'https://www.pexels.com/photo/serene-pagoda-reflection-in-tra-vinh-vietnam-37236559/',
       licence: PEXELS,
@@ -402,23 +402,20 @@ export const PICTURES = {
     alt: { vi: 'Một người đội nón lá chèo ghe giữa dòng sông vắng.', en: 'One person in a conical hat rows across an empty river.' },
     subject: { vi: 'Người chèo ghe', en: 'A lone rower' },
     photo: {
-      taken: { vi: 'Phong Điền, Cần Thơ, 2008', en: 'Phong Điền, Cần Thơ, 2008' },
+      taken: { vi: 'Phong Điền, Cần Thơ, 2008', en: 'Phong Dien, Can Tho, 2008' },
       author: 'Vyacheslav Argenberg',
       url: 'https://commons.wikimedia.org/wiki/File:Vietnam,_Phong_Dien,_Mekong_Delta,_River.jpg',
       licence: CC_BY_4,
     },
   },
-  bandBridge: {
-    file: 'photos/band-bridge',
-    widths: [900, 1800, 2600],
-    height: 1733,
-    alt: { vi: 'Cầu Cần Thơ in bóng lên bầu trời.', en: 'Cần Thơ bridge against the sky.' },
-    subject: { vi: 'Cầu Cần Thơ', en: 'Cần Thơ bridge' },
-    photo: {
-      author: 'Văn Long Bùi',
-      url: 'https://www.pexels.com/photo/silhouette-of-bridge-during-sunset-4318281/',
-      licence: PEXELS,
-    },
+
+  // Behind the footer
+  canThoBridge: {
+    file: 'photos/can-tho-bridge',
+    widths: [900, 1600, 2494],
+    height: 1405,
+    alt: { vi: 'Cầu Cần Thơ bắc qua sông Hậu lúc hoàng hôn.', en: 'Can Tho bridge across the Hau river at sunset.' },
+    subject: { vi: 'Cầu Cần Thơ', en: 'Can Tho bridge' },
   },
 } satisfies Record<string, Picture>;
 

@@ -1,58 +1,79 @@
+// As high as its text. The picture takes the room that is left: above the text on phones, beside it on anything wider.
 .footer {
+  --bridge: clamp(5rem, 26vw, 7rem); // what is seen of it above the logos
   position: relative;
   isolation: isolate;
   overflow: clip;
-  padding-inline: var(--edge);
+  padding: var(--bridge) var(--edge) var(--space-4);
   background: var(--ink);
   font-size: var(--text-sm);
+
+  @media (min-width: 42rem) {
+    padding-block: var(--space-6) var(--space-5);
+  }
 }
 
-// Cần Thơ bridge at night. scripts/pictures.py made it dark enough for white text.
+// Cần Thơ bridge at sunset, in its own colours, fading into the navy where the text begins.
 .footer__picture {
-  --focus: 50% 62%;
+  --focus: 42% 17%; // from the top of the pylon down to the river
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: -1;
+  block-size: calc(var(--bridge) + 2.5rem);
+  mask-image: linear-gradient(#000 45%, transparent);
+
+  @media (min-width: 42rem) {
+    inset: 0 0 0 max(46%, calc(var(--edge) + min(35rem, 52vw)));
+    block-size: auto;
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
+
+    // Dusk at the top, so it does not run into a photo that ends right above the footer.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 55%;
+      background: linear-gradient(var(--ink), transparent);
+      opacity: 0.75;
+    }
+  }
 }
 
-.footer__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5) var(--space-7);
-  padding-block: clamp(3.5rem, 8vw, 7rem) var(--space-6);
+.footer__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
 }
 
 .footer__brand {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 1.1rem;
+  gap: var(--space-3);
+}
 
-  img {
-    inline-size: 64px;
-    block-size: 64px;
-  }
-
-  p {
-    color: #dbe5ef;
-  }
+.footer__logo img {
+  inline-size: 3rem;
+  block-size: 3rem;
 }
 
 .footer__name {
-  display: block;
-  color: #fff;
+  margin-inline-start: var(--space-1);
   font-family: var(--font-display);
   font-size: var(--text-lg);
   font-weight: 800;
-  line-height: 1.4;
+}
+
+.footer__owner {
+  color: #dbe5ef;
+
+  @media (min-width: 42rem) {
+    max-inline-size: min(var(--measure), 54vw);
+  }
 }
 
 .footer__links {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-5);
+  column-gap: clamp(0.75rem, 4vw, 1.5rem);
 
   .link {
     gap: var(--space-1);
@@ -61,47 +82,5 @@
 
   app-icon {
     transform: scale(0.8);
-  }
-}
-
-.photos {
-  flex-basis: 100%;
-  color: #dbe5ef;
-}
-
-.photos__toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-block-size: 2.75rem;
-  color: #fff;
-  list-style: none;
-  cursor: pointer;
-
-  &::-webkit-details-marker {
-    display: none;
-  }
-
-  app-icon {
-    transition: transform var(--time-fast) var(--ease-out);
-  }
-
-  [open] > & app-icon {
-    transform: rotate(180deg);
-  }
-}
-
-.photos__note {
-  padding-block-start: var(--space-2);
-}
-
-.photos__list {
-  columns: 3 18rem;
-  column-gap: var(--space-6);
-  padding-block-start: var(--space-2);
-
-  li {
-    padding-block: 0.2rem;
-    break-inside: avoid;
   }
 }

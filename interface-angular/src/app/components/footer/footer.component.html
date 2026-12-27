@@ -1,15 +1,31 @@
 <footer class="footer on-blue">
-  <app-picture class="footer__picture" [picture]="bridge" [decorative]="true" sizes="100vw" />
-  <div class="footer__row">
+  <app-picture class="footer__picture" [picture]="bridge" [decorative]="true" sizes="(min-width: 42rem) 54vw, 67vw" />
+  <div class="footer__text">
     <div class="footer__brand">
-      <img src="images/brand/ctu-240.webp" width="240" height="240" loading="lazy" [alt]="'school.university' | translate" />
-      <img src="images/brand/cict-disc-240.webp" width="240" height="240" loading="lazy" [alt]="'school.college' | translate" />
-      <p><b class="footer__name">ICHeritage</b> {{ 'footer.copyright' | translate }}</p>
+      <a class="footer__logo" [href]="links.university" target="_blank" rel="noopener">
+        <img
+          src="images/brand/ctu-240.webp"
+          width="240"
+          height="240"
+          loading="lazy"
+          [alt]="('school.university' | translate) + ' ' + ('shell.newTab' | translate)"
+        />
+      </a>
+      <a class="footer__logo" [href]="links.college" target="_blank" rel="noopener">
+        <img
+          src="images/brand/cict-disc-240.webp"
+          width="240"
+          height="240"
+          loading="lazy"
+          [alt]="('school.college' | translate) + ' ' + ('shell.newTab' | translate)"
+        />
+      </a>
+      <b class="footer__name">ICHeritage</b>
     </div>
-
+    <p class="footer__owner">{{ 'footer.copyright' | translate: { title: 'school.project' | translate } }}</p>
     <nav [attr.aria-label]="'footer.links' | translate">
       <ul class="footer__links">
-        @for (link of links; track link.key) {
+        @for (link of more; track link.key) {
           <li>
             <a class="link" [href]="link.url" target="_blank" rel="noopener">
               {{ link.key | translate }}<app-icon name="external" />
@@ -19,15 +35,5 @@
         }
       </ul>
     </nav>
-
-    <details class="photos">
-      <summary class="photos__toggle">{{ 'footer.photos' | translate }}<app-icon name="chevron" /></summary>
-      <p class="photos__note">{{ 'footer.photosNote' | translate }}</p>
-      <ul class="photos__list">
-        @for (item of photos; track item.photo.url) {
-          <li>{{ i18n.pick(item.subject) }}. <app-photo-credit [photo]="item.photo" /></li>
-        }
-      </ul>
-    </details>
   </div>
 </footer>

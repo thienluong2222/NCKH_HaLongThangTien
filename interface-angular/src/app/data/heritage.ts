@@ -30,7 +30,7 @@ export interface Photo {
   /** The page it comes from. */
   url: string;
   /**
-   * Missing for a photo in the public domain, and for one whose owner keeps all rights. The second kind needs
+   * For the team; the pages name only the author. Missing for a photo in the public domain, and for one whose owner keeps all rights. The second kind needs
    * written permission before the site is public.
    */
   licence?: Licence;
@@ -83,8 +83,8 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'nghinh-ong-festival',
     backendKey: 'Nghinh Ông',
     category: 'festival',
-    name: { vi: 'Lễ hội Nghinh\u00a0Ông', en: 'Nghinh Ông whale festival' },
-    shortName: { vi: 'Nghinh Ông', en: 'Nghinh Ông' },
+    name: { vi: 'Lễ hội Nghinh\u00a0Ông', en: 'Nghinh Ong whale festival' },
+    shortName: { vi: 'Nghinh Ông', en: 'Nghinh Ong' },
     summary: {
       vi: 'Lễ rước cá Ông (cá voi) của ngư dân ven biển, có kiệu, xe diễu hành, đội lính cổ trang và đoàn tàu treo cờ.',
       en: 'Coastal fishing communities carry the spirit of the whale in procession, with a palanquin, floats, costumed soldiers and flag-dressed boats.',
@@ -92,17 +92,17 @@ export const HERITAGE: HeritageEntry[] = [
     community: { vi: 'Ngư dân ven biển', en: 'Coastal fishing communities' },
     place: {
       vi: 'Nhiều nơi ven biển, trong đó có Trần\u00a0Đề (TP\u00a0Cần\u00a0Thơ) và Sông\u00a0Đốc (Cà\u00a0Mau)',
-      en: 'Several coastal towns, among them Trần Đề (Cần Thơ) and Sông Đốc (Cà Mau)',
+      en: 'Several coastal towns, among them Tran De (Can Tho) and Song Doc (Ca Mau)',
     },
     time: {
       vi: 'Trần\u00a0Đề: 21 đến 23 tháng\u00a03\u00a0âm\u00a0lịch. Sông\u00a0Đốc: 14 đến 16 tháng\u00a02\u00a0âm\u00a0lịch.',
-      en: 'Trần Đề: 21–23 of the third lunar month. Sông Đốc: 14–16 of the second lunar month.',
+      en: 'Tran De: 21–23 of the third lunar month. Song Doc: 14–16 of the second lunar month.',
     },
     registrations: [
-      { scope: { vi: 'Trần\u00a0Đề', en: 'Trần Đề' }, decision: '446/QĐ-BVHTTDL', date: '2019-01-29' },
-      { scope: { vi: 'Sông\u00a0Đốc', en: 'Sông Đốc' }, decision: '600/QĐ-BVHTTDL', date: '2021-02-03' },
-      { scope: { vi: 'Bến Tre', en: 'Bến Tre' }, decision: '829/QĐ-BVHTTDL', date: '2016-03-10' },
-      { scope: { vi: 'Cần Giờ', en: 'Cần Giờ' }, decision: '3084/QĐ-BVHTTDL', date: '2013-09-09' },
+      { scope: { vi: 'Trần\u00a0Đề', en: 'Tran De' }, decision: '446/QĐ-BVHTTDL', date: '2019-01-29' },
+      { scope: { vi: 'Sông\u00a0Đốc', en: 'Song Doc' }, decision: '600/QĐ-BVHTTDL', date: '2021-02-03' },
+      { scope: { vi: 'Bến Tre', en: 'Ben Tre' }, decision: '829/QĐ-BVHTTDL', date: '2016-03-10' },
+      { scope: { vi: 'Cần Giờ', en: 'Can Gio' }, decision: '3084/QĐ-BVHTTDL', date: '2013-09-09' },
     ],
     note: {
       vi: 'Danh mục quốc gia có nhiều mục cùng tên Nghinh Ông. Hệ thống nhận ra lễ hội, không phân biệt được địa phương.',
@@ -115,7 +115,7 @@ export const HERITAGE: HeritageEntry[] = [
     object: { vi: 'Kiệu rước Ông', en: 'Ceremonial palanquin' },
     widths: [400, 800, 1600],
     photo: {
-      taken: { vi: 'Phước Hải, Bà Rịa - Vũng Tàu, 2024', en: 'Phước Hải, Bà Rịa – Vũng Tàu, 2024' },
+      taken: { vi: 'Phước Hải, Bà Rịa - Vũng Tàu, 2024', en: 'Phuoc Hai, Ba Ria – Vung Tau, 2024' },
       alt: {
         vi: 'Những người mặc áo vàng, đội khăn đỏ khiêng chiếc kiệu mái đỏ chạm trổ thếp vàng, hai bên là tàn đỏ thêu rồng.',
         en: 'Bearers in yellow tunics and red headscarves carry a red-roofed palanquin with gilded carving, between red canopies embroidered with dragons.',
@@ -133,23 +133,23 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'ky-yen-festival',
     backendKey: 'Lễ hội Kỳ Yên Đình Bình Thủy',
     category: 'festival',
-    name: { vi: 'Lễ hội Kỳ\u00a0Yên đình\u00a0Bình\u00a0Thủy', en: 'Kỳ Yên festival at Bình Thủy' },
-    shortName: { vi: 'Kỳ Yên', en: 'Kỳ Yên' },
+    name: { vi: 'Lễ hội Kỳ\u00a0Yên đình\u00a0Bình\u00a0Thủy', en: 'Ky Yen festival at Binh Thuy' },
+    shortName: { vi: 'Kỳ Yên', en: 'Ky Yen' },
     summary: {
       vi: 'Lễ cúng đình ở Bình Thủy, có rước sắc thần, thay khăn sắc, hát bội và múa lân.',
-      en: 'The rites of the Bình Thủy communal house: a procession of the royal decree, a change of its cloth, classical opera and lion dances.',
+      en: 'The rites of the Binh Thuy communal house: a procession of the royal decree, a change of its cloth, classical opera and lion dances.',
     },
-    place: { vi: 'Đình Bình\u00a0Thủy, phường Bình\u00a0Thủy, TP\u00a0Cần\u00a0Thơ', en: 'Bình Thủy communal house, Bình Thủy ward, Cần Thơ' },
+    place: { vi: 'Đình Bình\u00a0Thủy, phường Bình\u00a0Thủy, TP\u00a0Cần\u00a0Thơ', en: 'Binh Thuy communal house, Binh Thuy ward, Can Tho' },
     time: {
       vi: 'Thượng\u00a0điền: 12 đến 14 tháng\u00a04\u00a0âm\u00a0lịch. Hạ\u00a0điền: 14 tháng\u00a012\u00a0âm\u00a0lịch.',
-      en: 'Thượng Điền rites: 12–14 of the fourth lunar month. Hạ Điền rites: 14 of the twelfth lunar month.',
+      en: 'Thuong Dien rites: 12–14 of the fourth lunar month. Ha Dien rites: 14 of the twelfth lunar month.',
     },
     registrations: [{ decision: '266/QĐ-BVHTTDL', date: '2018-01-30' }],
     sources: [
       { supports: 'register', url: 'https://dsvh.gov.vn/le-hoi-ky-yen-dinh-binh-thuy-3141' },
       { supports: 'time', url: 'https://baocantho.com.vn/cong-bo-di-san-van-hoa-phi-vat-the-quoc-gia-doi-voi-le-hoi-ky-yen-dinh-binh-thuy-a102656.html' },
     ],
-    object: { vi: 'Bên trong đình Bình Thủy', en: 'Inside the Bình Thủy communal house' },
+    object: { vi: 'Bên trong đình Bình Thủy', en: 'Inside the Binh Thuy communal house' },
     widths: [400, 800, 1600],
     photo: {
       taken: { vi: '2018', en: '2018' },
@@ -179,11 +179,11 @@ export const HERITAGE: HeritageEntry[] = [
     community: { vi: 'Người Khmer', en: 'Khmer' },
     place: {
       vi: 'Trà\u00a0Vinh (nay thuộc tỉnh Vĩnh\u00a0Long): ao Bà\u00a0Om, sông Long\u00a0Bình',
-      en: 'Trà Vinh, now part of Vĩnh Long province: Bà Om pond and the Long Bình river',
+      en: 'Tra Vinh, now part of Vinh Long province: Ba Om pond and the Long Binh river',
     },
     time: {
       vi: 'Ngày 14 và 15 tháng Ka-đâk lịch Khmer, thường vào khoảng 13 đến 16 tháng\u00a010\u00a0âm\u00a0lịch',
-      en: 'Days 14 and 15 of the Khmer month Ka-đâk, usually around 13–16 of the tenth lunar month',
+      en: 'Days 14 and 15 of the Khmer month Ka-dak, usually around 13–16 of the tenth lunar month',
     },
     registrations: [{ decision: '2684/QĐ-BVHTTDL', date: '2014-08-25' }],
     sources: [
@@ -193,7 +193,7 @@ export const HERITAGE: HeritageEntry[] = [
     object: { vi: 'Đua ghe ngo', en: 'Ngo boat race' },
     widths: [400, 800, 909],
     photo: {
-      taken: { vi: 'Sóc Trăng', en: 'Sóc Trăng' },
+      taken: { vi: 'Sóc Trăng', en: 'Soc Trang' },
       alt: {
         vi: 'Hai ghe ngo đua sát nhau giữa làn nước tung trắng, đội áo vàng và đội áo cam ra sức chèo trước bờ sông kín người xem.',
         en: 'Two ngo boats race side by side through white spray, one crew in yellow and one in orange, before a river bank packed with spectators.',
@@ -211,11 +211,11 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'khmer-new-year',
     backendKey: 'Tết Choi Chnam Thmay',
     category: 'festival',
-    name: { vi: 'Tết Chôl\u00a0Chnăm\u00a0Thmây', en: 'Chôl Chnăm Thmây, the Khmer New Year' },
-    shortName: { vi: 'Chôl Chnăm Thmây', en: 'Chôl Chnăm Thmây' },
+    name: { vi: 'Tết Chôl\u00a0Chnăm\u00a0Thmây', en: 'Chol Chnam Thmay, the Khmer New Year' },
+    shortName: { vi: 'Chôl Chnăm Thmây', en: 'Chol Chnam Thmay' },
     summary: {
       vi: 'Tết mừng năm mới của người Khmer: đắp núi cát, tắm Phật bằng nước thơm, té nước và múa chằn quanh chùa.',
-      en: 'The Khmer New Year: sand mounds, bathing the Buddha in scented water, water splashing and masked chằn dances around the pagoda.',
+      en: 'The Khmer New Year: sand mounds, bathing the Buddha in scented water, water splashing and masked chan dances around the pagoda.',
     },
     community: { vi: 'Người Khmer', en: 'Khmer' },
     place: { vi: 'Chùa Khmer và các gia đình trong vùng', en: 'Khmer pagodas and homes across the region' },
@@ -223,7 +223,7 @@ export const HERITAGE: HeritageEntry[] = [
     registrations: [],
     note: {
       vi: 'Danh mục quốc gia chỉ có mục Tết Chôl Chnăm Thmây của Tây Ninh (2185/QĐ-BVHTTDL, 27/6/2025, theo nguồn thứ cấp). Nhóm chưa tìm thấy mục riêng cho Đồng bằng sông Cửu Long.',
-      en: 'The national register lists this New Year only for Tây Ninh (2185/QĐ-BVHTTDL, 27 June 2025, from a secondary source). The team has not found an entry for the Mekong Delta.',
+      en: 'The national register lists this New Year only for Tay Ninh (2185/QD-BVHTTDL, 27 June 2025, from a secondary source). The team has not found an entry for the Mekong Delta.',
     },
     sources: [
       { supports: 'time', url: 'https://vietnamnet.vn/nhung-nghi-le-chinh-cua-tet-chol-chnam-thmay-2391081.html' },
@@ -233,7 +233,7 @@ export const HERITAGE: HeritageEntry[] = [
     widths: [400, 720],
     focus: '45% 50%',
     photo: {
-      taken: { vi: 'Kế Sách, Sóc Trăng, 2017', en: 'Kế Sách, Sóc Trăng, 2017' },
+      taken: { vi: 'Kế Sách, Sóc Trăng, 2017', en: 'Ke Sach, Soc Trang, 2017' },
       alt: {
         vi: 'Đám đông trong sân chùa vây quanh các tượng Phật dưới ba chiếc lọng vàng, nhiều người giơ ấm nước để tắm tượng.',
         en: 'In a pagoda yard, a crowd gathers around Buddha statues under three golden parasols, raising kettles of water to bathe them.',
@@ -251,8 +251,8 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'thac-con-festival',
     backendKey: 'Lễ hội thác côn',
     category: 'festival',
-    name: { vi: 'Lễ hội Thác\u00a0Côn', en: 'Thác Côn festival' },
-    shortName: { vi: 'Thác Côn', en: 'Thác Côn' },
+    name: { vi: 'Lễ hội Thác\u00a0Côn', en: 'Thac Con festival' },
+    shortName: { vi: 'Thác Côn', en: 'Thac Con' },
     summary: {
       vi: 'Lễ hội Khmer với lễ vật đặc trưng là bình bông dừa: quả dừa tươi vạt miệng, cắm lá trầu và hoa.',
       en: 'A Khmer festival known for its coconut flower vases: fresh coconuts trimmed open and filled with betel leaves and flowers.',
@@ -268,7 +268,7 @@ export const HERITAGE: HeritageEntry[] = [
     widths: [400, 800, 908],
     focus: '8% 50%',
     photo: {
-      taken: { vi: 'Sóc Trăng', en: 'Sóc Trăng' },
+      taken: { vi: 'Sóc Trăng', en: 'Soc Trang' },
       alt: {
         vi: 'Một cụ bà áo trắng, khăn trắng vắt vai, chắp tay cầm nhang trước hàng bình bông dừa cắm lá trầu, hoa và giấy cắt đỏ, xanh.',
         en: 'An elderly woman in a white blouse, a white scarf over her shoulder, holds incense sticks before a row of coconut vases filled with betel leaves, flowers and red and green paper shapes.',
@@ -282,21 +282,21 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'du-ke-theatre',
     backendKey: 'Sân Khấu Dù Kê',
     category: 'performance',
-    name: { vi: 'Nghệ\u00a0thuật sân\u00a0khấu Dù\u00a0Kê', en: 'Dù Kê theatre' },
-    shortName: { vi: 'Dù Kê', en: 'Dù Kê' },
+    name: { vi: 'Nghệ\u00a0thuật sân\u00a0khấu Dù\u00a0Kê', en: 'Du Ke theatre' },
+    shortName: { vi: 'Dù Kê', en: 'Du Ke' },
     summary: {
       vi: 'Kịch hát của người Khmer. Nghệ sĩ vào vai vua, tiên, quỷ, mặc áo giáp đính cườm, diễn trước phông cung điện, rừng hay hang động.',
       en: 'Khmer sung theatre. Actors play kings, fairies and demons in beaded armour, in front of painted palaces, forests or caves.',
     },
     community: { vi: 'Người Khmer', en: 'Khmer' },
-    place: { vi: 'Sóc\u00a0Trăng (nay thuộc TP\u00a0Cần\u00a0Thơ): phum sóc, chùa Khmer', en: 'Sóc Trăng, now part of Cần Thơ: Khmer villages and pagodas' },
+    place: { vi: 'Sóc\u00a0Trăng (nay thuộc TP\u00a0Cần\u00a0Thơ): phum sóc, chùa Khmer', en: 'Soc Trang, now part of Can Tho: Khmer villages and pagodas' },
     time: { vi: 'Không có ngày cố định, diễn trong các lễ hội Khmer', en: 'No fixed dates; staged during Khmer festivals' },
     registrations: [{ decision: '2684/QĐ-BVHTTDL', date: '2014-08-25' }],
     sources: [
       { supports: 'register', url: REGISTER },
       { supports: 'place', url: 'https://dulichbinhminh.com/nghe-thuat-du-ke-khmer-soc-trang-di-san-san-khau-quoc-gia' },
     ],
-    object: { vi: 'Cảnh trong vở Nàng\u00a0Xê\u00a0Đa', en: 'Scene from the play Nàng\u00a0Xê\u00a0Đa' },
+    object: { vi: 'Cảnh trong vở Nàng\u00a0Xê\u00a0Đa', en: 'Scene from the play Nang\u00a0Xe\u00a0Da' },
     widths: [400, 800, 1600],
     focus: '56% 50%',
     photo: {
@@ -304,7 +304,7 @@ export const HERITAGE: HeritageEntry[] = [
         vi: 'Ba nghệ sĩ mặc trang phục đính hạt diễn trước phông vẽ thác nước và rừng: người đội mũ miện đỏ ngồi chống binh khí, cô gái bưng rổ ở giữa, người mặc áo nhung xanh đội mũ miện đứng phía sau.',
         en: 'Three actors in beaded costumes before a painted waterfall and forest: one in a red crown sits with both hands on weapons, a young woman carries a basket, and one in a crown and blue velvet stands behind.',
       },
-      author: 'Thúy\u00a0An/Báo Quân\u00a0đội nhân\u00a0dân',
+      author: 'Thúy\u00a0An',
       url: 'https://ct.qdnd.vn/van-hoc-nghe-thuat/nghe-thuat-du-ke-ai-dien-ai-xem-522310',
     },
     signs: {
@@ -320,8 +320,8 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'don-ca-tai-tu-music',
     backendKey: 'Đờn ca tài tử',
     category: 'performance',
-    name: { vi: 'Đờn\u00a0ca tài\u00a0tử Nam\u00a0Bộ', en: 'Đờn ca tài tử music' },
-    shortName: { vi: 'Đờn ca tài tử', en: 'Đờn ca tài tử' },
+    name: { vi: 'Đờn\u00a0ca tài\u00a0tử Nam\u00a0Bộ', en: 'Don ca tai tu music' },
+    shortName: { vi: 'Đờn ca tài tử', en: 'Don ca tai tu' },
     summary: {
       vi: 'Lối đờn và ca của người Nam Bộ, chơi bằng đàn kìm, đàn tranh, đàn cò, đàn tỳ bà, sáo và guitar phím lõm.',
       en: 'The chamber music of southern Vietnam, played on moon lute, zither, fiddle, pear-shaped lute, flute and scalloped-fret guitar.',
@@ -335,13 +335,13 @@ export const HERITAGE: HeritageEntry[] = [
       { supports: 'register', url: REGISTER },
       { supports: 'decision', url: 'https://www.vietnamplus.vn/15-di-san-van-hoa-phi-vat-the-cua-viet-nam-duoc-unesco-ghi-danh-post835795.vnp' },
     ],
-    object: { vi: 'Đàn kìm', en: 'Moon lute (đàn kìm)' },
+    object: { vi: 'Đàn kìm', en: 'Moon lute (dan kim)' },
     widths: [400, 800, 1600],
     photo: {
-      taken: { vi: 'Bình Dương, 2017', en: 'Bình Dương, 2017' },
+      taken: { vi: 'Bình Dương, 2017', en: 'Binh Duong, 2017' },
       alt: {
         vi: 'Hai người lớn tuổi mặc áo gấm giữa vườn cây; một người ngồi gảy đàn kìm, cây đàn có thùng tròn và cần dài.',
-        en: 'Two older people in brocade robes among trees; one sits playing a đàn kìm, a lute with a round body and a long neck.',
+        en: 'Two older people in brocade robes among trees; one sits playing a dan kim, a lute with a round body and a long neck.',
       },
       author: 'Vy Van Bui',
       url: 'https://www.pexels.com/photo/elderly-vietnamese-playing-traditional-dan-nguy-t-36176331/',
@@ -353,14 +353,14 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'ngu-am-music',
     backendKey: 'Nhạc Ngũ Âm người Khmer',
     category: 'performance',
-    name: { vi: 'Nhạc ngũ\u00a0âm Khmer', en: 'Khmer ngũ âm ensemble' },
-    shortName: { vi: 'Nhạc ngũ âm', en: 'Ngũ âm music' },
+    name: { vi: 'Nhạc ngũ\u00a0âm Khmer', en: 'Khmer ngu am ensemble' },
+    shortName: { vi: 'Nhạc ngũ âm', en: 'Ngu am music' },
     summary: {
       vi: 'Dàn nhạc chùa của người Khmer, tên gọi chỉ năm chất liệu tạo ra âm thanh: đồng, sắt, gỗ, da và hơi.',
       en: 'The Khmer pagoda orchestra, named after the five materials that make its sound: bronze, iron, wood, skin and breath.',
     },
     community: { vi: 'Người Khmer', en: 'Khmer' },
-    place: { vi: 'Sóc\u00a0Trăng (nay thuộc TP\u00a0Cần\u00a0Thơ), ở các chùa Khmer', en: 'Khmer pagodas in Sóc Trăng, now part of Cần Thơ' },
+    place: { vi: 'Sóc\u00a0Trăng (nay thuộc TP\u00a0Cần\u00a0Thơ), ở các chùa Khmer', en: 'Khmer pagodas in Soc Trang, now part of Can Tho' },
     time: { vi: 'Không có ngày cố định', en: 'No fixed dates' },
     registrations: [{ decision: '4602/QĐ-BVHTTDL', date: '2019-12-20' }],
     note: {
@@ -371,10 +371,10 @@ export const HERITAGE: HeritageEntry[] = [
       { supports: 'register', url: 'https://baosoctrang.org.vn/van-hoa-the-thao/202311/gin-giu-phat-huy-gia-tri-di-san-van-hoa-phi-vat-the-a1a18e2/' },
       { supports: 'decision', url: 'https://dulichbinhminh.com/nhac-ngu-am-khmer-soc-trang-dan-pinn-peat-nam-thanh-phan' },
     ],
-    object: { vi: 'Dàn nhạc ngũ âm', en: 'Ngũ âm ensemble' },
+    object: { vi: 'Dàn nhạc ngũ âm', en: 'Ngu am ensemble' },
     widths: [400, 800, 1600],
     photo: {
-      taken: { vi: 'Bảo tàng Văn hóa dân tộc Khmer Trà Vinh, 2015', en: 'Museum of Khmer Culture, Trà Vinh, 2015' },
+      taken: { vi: 'Bảo tàng Văn hóa dân tộc Khmer Trà Vinh, 2015', en: 'Museum of Khmer Culture, Tra Vinh, 2015' },
       alt: {
         vi: 'Dàn nhạc trưng bày trên bục đỏ: hai vòng cồng ở phía trước, đàn thuyền và ba chiếc trống ở phía sau.',
         en: 'An ensemble displayed on a red platform: two circles of gongs in front, a boat-shaped xylophone and three drums behind.',
@@ -392,14 +392,14 @@ export const HERITAGE: HeritageEntry[] = [
     slug: 'cai-rang-floating-market',
     backendKey: 'Chợ nổi Cái Răng',
     category: 'practice',
-    name: { vi: 'Văn\u00a0hóa chợ\u00a0nổi Cái\u00a0Răng', en: 'Cái Răng floating market' },
-    shortName: { vi: 'Chợ nổi Cái Răng', en: 'Cái Răng market' },
+    name: { vi: 'Văn\u00a0hóa chợ\u00a0nổi Cái\u00a0Răng', en: 'Cai Rang floating market' },
+    shortName: { vi: 'Chợ nổi Cái Răng', en: 'Cai Rang market' },
     summary: {
       vi: 'Chợ họp trên sông Cần Thơ. Mỗi ghe treo hàng mẫu lên cây bẹo để người mua nhìn thấy từ xa.',
-      en: 'A market held on the Cần Thơ river. Each boat hangs samples from a tall pole so buyers can see from afar what it sells.',
+      en: 'A market held on the Can Tho river. Each boat hangs samples from a tall pole so buyers can see from afar what it sells.',
     },
     community: { vi: 'Cư dân và thương hồ trên sông', en: 'River residents and boat traders' },
-    place: { vi: 'Sông\u00a0Cần\u00a0Thơ, phường Cái\u00a0Răng, TP\u00a0Cần\u00a0Thơ', en: 'Cần Thơ river, Cái Răng ward, Cần Thơ' },
+    place: { vi: 'Sông\u00a0Cần\u00a0Thơ, phường Cái\u00a0Răng, TP\u00a0Cần\u00a0Thơ', en: 'Can Tho river, Cai Rang ward, Can Tho' },
     time: { vi: 'Họp hằng ngày, đẹp nhất khoảng 5 đến 7 giờ sáng', en: 'Every day, at its best around 5 to 7 in the morning' },
     registrations: [{ decision: '829/QĐ-BVHTTDL', date: '2016-03-10' }],
     note: {
@@ -410,10 +410,10 @@ export const HERITAGE: HeritageEntry[] = [
       { supports: 'decision', url: 'https://baotangtpcantho.cantho.gov.vn/article/di-san-van-hoa-cho-noi-cai-rang/1073.htm' },
       { supports: 'time', url: 'https://www.vietnamplus.vn/trai-nghiem-don-binh-minh-tren-cho-noi-cai-rang-post1124448.vnp' },
     ],
-    object: { vi: 'Cây bẹo', en: 'Sample pole (cây bẹo)' },
+    object: { vi: 'Cây bẹo', en: 'Sample pole (cay beo)' },
     widths: [400, 800, 1600],
     photo: {
-      taken: { vi: 'chợ nổi Cái Răng, 2013', en: 'Cái Răng floating market, 2013' },
+      taken: { vi: 'chợ nổi Cái Răng, 2013', en: 'Cai Rang floating market, 2013' },
       alt: {
         vi: 'Ghe chở bắp cải và hành tím đậu sát nhau; hai cây bẹo bằng tre dựng cao, treo củ và trái cây làm mẫu.',
         en: 'Boats loaded with cabbages and red onions moored side by side; two tall bamboo poles hold up root vegetables and fruit as samples.',

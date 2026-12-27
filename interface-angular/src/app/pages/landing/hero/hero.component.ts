@@ -176,9 +176,15 @@ export class HeroComponent {
         frames[k].classList.toggle('cut', k > 0 && cut);
       });
       const above = sign.top + y >= LABEL_ROOM;
-      const below = stage.height - sign.bottom - y >= LABEL_ROOM;
+      const under = stage.height - sign.bottom - y;
+      const below = under >= LABEL_ROOM;
       frames[0].classList.toggle('below', !above && below);
       frames[0].classList.toggle('inside', !above && !below);
+      frames[0].style.setProperty('--label-top', `${Math.max(0, -sign.top - y)}px`);
+      // On a small phone the label would slip under the photographer's name, which then takes the other corner.
+      const credit = this.figures()[index].nativeElement.querySelector<HTMLElement>('.credit');
+      const hidden = !above && below && !!credit && under < LABEL_ROOM + credit.offsetHeight;
+      credit?.classList.toggle('credit--start', hidden && sign.left + x > stage.width / 2);
 
       const edge = (value: number) => `${Math.max(0, value)}px`;
       this.openings[index] =
@@ -281,8 +287,8 @@ export class HeroComponent {
     this.appear([target.nextElementSibling!], delay + 1120); // the comma
   }
 
-  private signsIn(index: number): Element[] {
-    return Array.from(this.figures()[index].nativeElement.querySelectorAll('app-found-sign'));
+  private signsIn(index: number): HTMLElement[] {
+    return Array.from(this.figures()[index].nativeElement.querySelectorAll<HTMLElement>('app-found-sign'));
   }
 
   private appear(elements: Element[], delay: number): void {
