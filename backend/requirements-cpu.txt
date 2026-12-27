@@ -17,14 +17,14 @@ python-dotenv>=1.0.0
 gunicorn>=21.0.0
 
 # --- AI & LLM ---
-langchain>=0.1.0
-langchain-google-genai>=1.0.0
-langchain-core>=0.1.0
-google-generativeai>=0.3.0
+# Ghim phiên bản đã kiểm tra, để mỗi lần build image đều cho cùng kết quả
+langchain-google-genai==2.0.10
+langchain-core==0.3.80
 
 # --- Computer Vision ---
 opencv-python-headless>=4.8.0
-ultralytics>=8.0.0
+ultralytics==8.3.241
+openvino==2026.5.1
 pillow>=10.0.0
 
 # --- Data Science ---

@@ -63,7 +63,7 @@ if config_errors:
 
 try:
     yolo_pipe = YOLOCSVPipeline(Config.MODEL_PATH, Config.CSV_PATH)
-    classifier = BayesianFestivalClassifier(Config.GEMINI_API_KEY)
+    classifier = BayesianFestivalClassifier(Config.GEMINI_API_KEY, Config.GEMINI_MODEL)
     logger.info("✅ Services khởi tạo thành công")
 except Exception as e:
     logger.error(f"❌ Lỗi khởi tạo services: {e}")
@@ -217,10 +217,11 @@ def health_check():
     services_status = {
         'yolo_pipeline': yolo_pipe is not None,
         'bayesian_classifier': classifier is not None,
-        'gemini_api_key': Config.GEMINI_API_KEY is not None
+        'gemini_api_key': bool(Config.GEMINI_API_KEY)
     }
     
-    all_healthy = all(services_status.values())
+    # Thiếu khóa Gemini vẫn nhận diện và hỏi được nên không tính là hỏng
+    all_healthy = services_status['yolo_pipeline'] and services_status['bayesian_classifier']
     
     return jsonify({
         'status': 'healthy' if all_healthy else 'degraded',
@@ -263,6 +264,7 @@ def analyze_media():
     Upload và phân tích video hoặc hình ảnh
     ---
     Request: multipart/form-data với field 'file' (video hoặc ảnh)
+        và field 'language' ('vi' hoặc 'en', không bắt buộc, mặc định 'vi')
     Returns:
         - status: 'needs_clarification' hoặc 'finished'
         - Nếu cần hỏi thêm: question, candidates_preliminary, request_id
@@ -289,7 +291,8 @@ def analyze_media():
 
     # Lưu file vào thư mục user_uploads
     filename = secure_filename(media_file.filename)
-    unique_filename = f"{uuid.uuid4().hex[:8]}_{filename}"
+    # secure_filename bỏ hết chữ Khmer, chữ Hán... kể cả dấu chấm trước phần mở rộng, nên tên trên đĩa do server đặt
+    unique_filename = f"{uuid.uuid4().hex}.{media_file.filename.rsplit('.', 1)[1].lower()}"
     file_path = os.path.join(USER_UPLOADS_FOLDER, unique_filename)
 
     try:
@@ -350,7 +353,10 @@ def analyze_media():
             }), 200
         
         # Sinh câu hỏi làm rõ (multi-turn)
-        questions = classifier.generate_multi_turn_questions(candidates, unsatisfied)
+        # Trang tiếng Anh không hiển thị câu hỏi viết bằng tiếng Việt nên không cần gọi Gemini
+        questions = classifier.generate_multi_turn_questions(
+            candidates, unsatisfied, use_llm=request.form.get('language', 'vi') == 'vi'
+        )
         
         if questions:
             # Cần hỏi thêm user - bắt đầu với câu hỏi 1

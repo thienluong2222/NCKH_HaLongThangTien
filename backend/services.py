@@ -4,7 +4,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 import logging
+import re
 from ultralytics import YOLO
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.output_parsers import JsonOutputParser
@@ -39,6 +41,10 @@ RULE_LABELS = {
 }
 
 
+# Số giây tối đa chờ Gemini trong một lượt. Quá hạn thì backend dùng phương án dự phòng.
+LLM_TIMEOUT = 8
+
+
 def llm_text(message) -> str:
     """
     Lấy phần chữ trong câu trả lời của LLM.
@@ -68,7 +74,10 @@ class YOLOCSVPipeline:
             model_path: Đường dẫn đến model YOLO
             csv_path: Đường dẫn đến file CSV mapping
         """
-        self.model = YOLO(model_path)
+        self.model = YOLO(model_path, task="detect")
+        # Chạy thử một lần: thiếu gói openvino hay file mô hình hỏng thì báo ngay lúc khởi động,
+        # và người dùng đầu tiên không phải chờ nạp mô hình.
+        self.model.predict(np.zeros((640, 640, 3), dtype=np.uint8), verbose=False)
         self.mapping_df = pd.read_csv(csv_path)
 
         # Chuẩn hóa tên cột
@@ -678,11 +687,9 @@ class YOLOCSVPipeline:
 
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
-            logger.error(f"Cannot open video: {video_path}")
-            return []
+            raise ValueError("Không mở được video")
 
         video_fps = cap.get(cv2.CAP_PROP_FPS)
-        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
         if video_fps <= 0:
             logger.warning(f"Invalid FPS ({video_fps}), using default 30")
@@ -693,12 +700,12 @@ class YOLOCSVPipeline:
         frame_count = 0
         detected_frames = 0
 
-        while True:
-            ret, frame = cap.read()
-            if not ret:
-                break
-
+        # grab() chỉ giải mã; những khung hình không dùng đến thì khỏi chuyển sang ảnh màu
+        while cap.grab():
             if frame_count % frame_interval == 0:
+                ret, frame = cap.retrieve()
+                if not ret:
+                    break
                 raw_dets = self.predict_and_map_with_boxes(frame, confidence_threshold)
 
                 subclass_groups = {}
@@ -728,6 +735,8 @@ class YOLOCSVPipeline:
             frame_count += 1
 
         cap.release()
+        if detected_frames == 0:
+            raise ValueError("Video không có khung hình nào đọc được")
 
         unique_subclasses = set(obj.subclass for obj in all_objects)
         logger.info(f"Video processed: {detected_frames} frames, {len(all_objects)} objects, {len(unique_subclasses)} unique subclasses")
@@ -852,10 +861,21 @@ class ObjectDetection:
 # PHẦN 2: BAYESIAN REASONING CORE (LOGIT + ADDITIVE ONLY)
 # ==========================================
 class BayesianFestivalClassifier:
-    def __init__(self, api_key):
+    def __init__(self, api_key, model="gemini-3.5-flash-lite"):
         self.api_key = api_key
-        # Sử dụng model mạnh hơn một chút để parse JSON tốt hơn nếu cần, hoặc flash vẫn ok
-        self.llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", google_api_key=api_key, max_retries=3, temperature=0)
+        # Không có khóa thì vẫn chạy được: câu hỏi soạn sẵn, câu trả lời đọc từ các nút bấm
+        self.llm = ChatGoogleGenerativeAI(model=model, google_api_key=api_key, max_retries=3, temperature=0) if api_key else None
+        self.llm_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="gemini")
+
+    def _ask_llm(self, prompt):
+        """
+        Hỏi Gemini và trả về JSON trong câu trả lời.
+        Chờ tối đa LLM_TIMEOUT giây, vì khi hết quota hay mạng chậm thư viện có thể thử lại rất lâu.
+        """
+        if self.llm is None:
+            raise RuntimeError("Chưa có GEMINI_API_KEY")
+        message = self.llm_pool.submit(self.llm.invoke, prompt).result(timeout=LLM_TIMEOUT)
+        return JsonOutputParser().parse(llm_text(message))
 
     def _index_detections(self, detections):
         by_subclass = defaultdict(list)
@@ -1095,64 +1115,58 @@ class BayesianFestivalClassifier:
             return f"{display_features[0]} hoặc {display_features[1]}"
         return ", ".join(display_features[:-1]) + f" hoặc {display_features[-1]}"
     
-    def _generate_natural_question(self, features, candidates, question_number, total_questions):
+    def _default_questions(self, feature_groups, candidates):
+        """Câu hỏi soạn sẵn, dùng khi không cần hoặc không gọi được Gemini."""
+        questions = [f"Bạn có thấy {self._format_feature_list(group)} không?" for group in feature_groups]
+        questions[0] = f"Hệ thống đang xem xét các lễ hội: {', '.join(candidates)}. {questions[0]}"
+        return questions
+
+    def _generate_natural_questions(self, feature_groups, candidates):
         """
-        Sử dụng LLM để sinh câu hỏi tự nhiên, đa dạng.
+        Sử dụng LLM để viết câu hỏi tự nhiên cho mọi nhóm features trong MỘT lần gọi.
         
         Args:
-            features: List các features cần hỏi (tên kỹ thuật)
+            feature_groups: List các nhóm features (tên kỹ thuật), mỗi nhóm là một câu hỏi
             candidates: List các lễ hội candidate
-            question_number: Số thứ tự câu hỏi (1, 2, 3)
-            total_questions: Tổng số câu hỏi
             
         Returns:
-            str: Câu hỏi tự nhiên
+            List[str]: Các câu hỏi, theo đúng thứ tự của feature_groups
         """
-        # Chuyển sang tên hiển thị cho LLM
-        display_features = self._convert_features_to_display(features)
-        feature_list = ", ".join(display_features)
         candidate_list = ", ".join(candidates)
+        groups_desc = "\n".join(
+            f"{number}. {', '.join(self._convert_features_to_display(group))}"
+            for number, group in enumerate(feature_groups, 1)
+        )
         
         prompt = f"""
-Nhiệm vụ: Sinh một câu hỏi tự nhiên bằng tiếng Việt để hỏi người dùng về sự xuất hiện của các vật thể trong video.
+Nhiệm vụ: Viết {len(feature_groups)} câu hỏi tự nhiên bằng tiếng Việt để hỏi người dùng về sự xuất hiện của các vật thể trong ảnh hoặc video.
 
-Thông tin:
-- Các vật thể cần hỏi: {feature_list}
-- Các lễ hội đang xem xét: {candidate_list}
-- Đây là câu hỏi số {question_number}/{total_questions}
+Các lễ hội đang xem xét: {candidate_list}
+
+Các vật thể cần hỏi trong từng câu:
+{groups_desc}
 
 Yêu cầu:
 1. Câu hỏi phải tự nhiên, thân thiện như đang trò chuyện
 2. Không dùng từ "đặc trưng" hay thuật ngữ kỹ thuật
-3. Hỏi về sự xuất hiện/hiện diện của các vật thể xung quanh người dùng
+3. Mỗi câu hỏi về đủ các vật thể ở dòng tương ứng và giữ nguyên tên của chúng
 4. Câu hỏi ngắn gọn, dễ hiểu
-5. Nếu là câu hỏi đầu tiên, có thể giới thiệu ngắn về việc hệ thống đang phân tích
-6. Các câu hỏi sau không cần nhắc lại danh sách lễ hội
-7. QUAN TRỌNG: Chỉ trả về câu hỏi, không thêm gì khác
+5. Câu đầu tiên có thể giới thiệu ngắn về việc hệ thống đang phân tích, các câu sau không nhắc lại danh sách lễ hội
+6. QUAN TRỌNG: Chỉ trả về một mảng JSON gồm đúng {len(feature_groups)} chuỗi, theo đúng thứ tự trên, không thêm gì khác
 
-Ví dụ câu hỏi tốt:
-- "Tôi thấy video có vẻ liên quan đến {candidate_list}. Bạn có nhìn thấy {feature_list} ở xung quanh không?"
-- "Xung quanh bạn có xuất hiện {feature_list} không?"
-- "Bạn có để ý thấy {feature_list} không?"
-
-Hãy sinh câu hỏi:
+Ví dụ với 2 câu hỏi:
+["Tôi thấy có vẻ liên quan đến {candidate_list}. Bạn có nhìn thấy ... ở xung quanh không?", "Bạn có để ý thấy ... không?"]
 """
         
         try:
-            result = llm_text(self.llm.invoke(prompt))
-            # Loại bỏ dấu ngoặc kép nếu có
-            if result.startswith('"') and result.endswith('"'):
-                result = result[1:-1]
-            if result.startswith("'") and result.endswith("'"):
-                result = result[1:-1]
-            return result
+            questions = self._ask_llm(prompt)
+            if (not isinstance(questions, list) or len(questions) != len(feature_groups)
+                    or not all(isinstance(question, str) and question.strip() for question in questions)):
+                raise ValueError(f"Câu hỏi không đúng mẫu: {questions!r}")
+            return questions
         except Exception as e:
-            logger.warning(f"LLM question generation failed: {e}")
-            # Fallback về câu hỏi mặc định
-            feature_str = self._format_feature_list(features)
-            if question_number == 1:
-                return f"Hệ thống đang xem xét các lễ hội: {candidate_list}. Trong video, bạn có nhìn thấy {feature_str} không?"
-            return f"Bạn có thấy {feature_str} không?"
+            logger.warning(f"LLM question generation failed: {e!r}")
+            return self._default_questions(feature_groups, candidates)
     
     def generate_multi_turn_questions(self, candidates, festival_unsatisfied, max_questions=3, max_features_per_question=3, use_llm=True):
         """
@@ -1212,7 +1226,10 @@ Hãy sinh câu hỏi:
         
         # Bước 4: Tạo câu hỏi cho mỗi nhóm
         questions = []
-        total_questions = len(feature_groups)
+        if use_llm:
+            question_texts = self._generate_natural_questions(feature_groups, candidates)
+        else:
+            question_texts = self._default_questions(feature_groups, candidates)
         
         for idx, group in enumerate(feature_groups):
             # Xác định priority dựa trên vị trí
@@ -1231,26 +1248,9 @@ Hãy sinh câu hỏi:
             for feature in group:
                 related_festivals.update(feature_to_festivals[feature])
             
-            # Sinh câu hỏi
-            if use_llm:
-                question_text = self._generate_natural_question(
-                    features=group,
-                    candidates=candidates,
-                    question_number=idx + 1,
-                    total_questions=total_questions
-                )
-            else:
-                # Fallback không dùng LLM
-                feature_list_str = self._format_feature_list(group)
-                candidate_str = ", ".join(candidates)
-                if idx == 0:
-                    question_text = f"Hệ thống đang xem xét các lễ hội: {candidate_str}. Trong video, bạn có nhìn thấy {feature_list_str} không?"
-                else:
-                    question_text = f"Bạn có thấy {feature_list_str} không?"
-            
             questions.append({
                 "question_id": idx + 1,
-                "question_text": question_text,
+                "question_text": question_texts[idx],
                 "target_features": group,
                 "priority": priority,
                 "priority_desc": priority_desc,
@@ -1335,9 +1335,32 @@ Hãy sinh câu hỏi:
             "target_features": list(all_missing_features)
         }
 
+    def _read_button_answer(self, user_answer, target_features):
+        """
+        Đọc những câu giao diện soạn từ các nút bấm: "Có đèn nước. Không có ghe ngo."
+        Các câu này luôn theo một mẫu nên không cần LLM.
+
+        Returns:
+            Tuple (kết quả theo tên kỹ thuật, phần chữ người dùng tự gõ)
+        """
+        known = {"tôi không rõ.": None}
+        for feature in target_features:
+            name = self._get_display_name(feature).casefold()
+            known[f"có {name}."] = (feature, {"status": True, "confidence": UNCERTAINTY_RULES["có"]})
+            known[f"không có {name}."] = (feature, {"status": False, "confidence": UNCERTAINTY_RULES["không"]})
+
+        result, free_text = {}, []
+        for sentence in re.split(r"(?<=\.)\s+", user_answer.strip()):
+            if sentence.casefold() not in known:
+                free_text.append(sentence)
+            elif known[sentence.casefold()]:
+                feature, reading = known[sentence.casefold()]
+                result[feature] = reading
+        return result, " ".join(free_text)
+
     def analyze_complex_answer(self, question, user_answer, target_features):
         """
-        Phân tích câu trả lời phức tạp bằng LLM và map với UNCERTAINTY_RULES.
+        Phân tích câu trả lời và map với UNCERTAINTY_RULES. Chỉ gọi LLM khi người dùng tự gõ thêm chữ.
         Trả về JSON mapping: {feature: {"status": True/False, "confidence": float}}
         
         Args:
@@ -1348,6 +1371,10 @@ Hãy sinh câu hỏi:
         Returns:
             Dict với key là tên KỸ THUẬT (để cập nhật logits)
         """
+        button_result, free_text = self._read_button_answer(user_answer, target_features)
+        if not free_text:
+            return button_result
+
         # Chuyển sang tên hiển thị cho LLM hiểu
         display_features = self._convert_features_to_display(target_features)
         
@@ -1384,16 +1411,12 @@ Hãy sinh câu hỏi:
         }}
         
         QUAN TRỌNG: Key trong JSON phải CHÍNH XÁC như tên trong danh sách Features.
+        Bỏ qua những vật thể mà người dùng không nhắc tới.
         Chỉ trả về JSON, không thêm markdown.
         """
         
-        parser = JsonOutputParser()
         try:
-            result = llm_text(self.llm.invoke(prompt))
-            # Clean markdown if exists
-            if "```json" in result:
-                result = result.split("```json")[1].split("```")[0]
-            parsed_result = json.loads(result.strip())
+            parsed_result = self._ask_llm(prompt)
             
             # Convert display names về technical names
             technical_result = {}
@@ -1407,10 +1430,13 @@ Hãy sinh câu hỏi:
                     tech_name = self._get_technical_name(display_name)
                     technical_result[tech_name] = value
             
-            return technical_result
+            # Nút bấm là câu trả lời rõ ràng nhất nên được ưu tiên hơn cách hiểu của LLM
+            return {**technical_result, **button_result}
         except Exception as e:
-            logger.warning(f"LLM JSON parse failed: {e}")
-            return {}
+            logger.warning(f"LLM answer analysis failed: {e!r}")
+            if not button_result:
+                raise  # Báo lỗi để người dùng gửi lại, thay vì lặng lẽ bỏ qua câu trả lời
+            return button_result
 
     def update_logits_from_consolidated_answer(self, festival_logits, candidates, festival_unsatisfied, parsed_answer):
         """
