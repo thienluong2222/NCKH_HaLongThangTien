@@ -137,9 +137,9 @@
   border: 2.5px solid var(--control);
   border-radius: 50%;
   background: var(--sheet);
-  transform: translateX(calc(var(--at) * 100cqi));
+  translate: calc(var(--at) * 100cqi); // not in transform, where the scale on hover would push it further along
   transition:
-    transform 480ms var(--ease-out),
+    translate 480ms var(--ease-out),
     scale var(--time-fast) var(--ease-out);
 }
 
@@ -167,7 +167,7 @@
   }
 
   .score__marker {
-    transform: translateX(0);
+    translate: 0;
   }
 }
 

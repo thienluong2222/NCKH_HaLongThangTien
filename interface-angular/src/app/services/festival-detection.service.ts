@@ -12,6 +12,7 @@ import {
 } from '../utils/evidence';
 import { Problem, checkFile, problemFrom } from '../utils/uploads';
 import { ApiService } from './api.service';
+import { TranslationService } from './translation.service';
 
 /** Where the visitor is: choosing, waiting, being asked, or reading the result. */
 export type DetectionPhase = 'idle' | 'uploading' | 'analysing' | 'question' | 'finished';
@@ -33,6 +34,7 @@ export interface ClarificationQuestion {
 @Injectable({ providedIn: 'root' })
 export class FestivalDetectionService {
   private readonly api = inject(ApiService);
+  private readonly i18n = inject(TranslationService);
   private request?: Subscription;
 
   readonly file = signal<File | null>(null);
@@ -92,7 +94,7 @@ export class FestivalDetectionService {
     this.clearResult();
     this.uploadPercent.set(0);
     this.phase.set('uploading');
-    this.request = this.api.analyzeMedia(file).subscribe({
+    this.request = this.api.analyzeMedia(file, this.i18n.currentLang()).subscribe({
       next: (event) => {
         if (event.type === HttpEventType.UploadProgress && event.total) {
           this.uploadPercent.set(Math.round((event.loaded / event.total) * 100));

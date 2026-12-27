@@ -9,10 +9,12 @@
     </div>
     <img class="cict" src="images/brand/cict-640.webp" width="676" height="640" loading="lazy" alt="CICT" />
 
-    <figure class="campus">
-      <app-picture class="campus__picture" [picture]="campus" sizes="(min-width: 60rem) 56vw, 67vw" />
-      <figcaption class="campus__caption">{{ i18n.pick(campus.subject) }}</figcaption>
-    </figure>
+    <div class="campus">
+      <figure class="campus__photo">
+        <app-picture class="campus__picture" [picture]="campus" sizes="(min-width: 60rem) 56vw, 67vw" />
+        <figcaption class="credit">{{ i18n.pick(campus.subject) }}. <app-photo-credit [photo]="campus.photo" /></figcaption>
+      </figure>
+    </div>
 
     <div class="about">
       <p class="lead" appArrive="rise">{{ 'landing.project' | translate: { title: 'school.project' | translate } }}</p>

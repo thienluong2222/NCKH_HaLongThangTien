@@ -153,7 +153,7 @@ Thac Con (from the newspaper Sai Gon Giai Phong) and Du Ke (from Quan doi nhan d
 
 Creative Commons asks for the author, the licence, and a note that a photo was changed. The captions show only the author's name, by the team's choice; it links to the source page, which states the licence. The site has no note about changes. `licence` in the data keeps track of the terms of each photo. Changed copies of BY-SA photographs stay under the same licence.
 
-The photo of the campus (`campus` in `pictures.ts`) is shown without a name, also by the team's choice. The university did not make it: it is by Tran Anh Khoa, from Wikimedia Commons, and its licence (CC BY-SA 2.0) asks for the name. Keep the signature in its lower right corner in view, or replace the photo with one the university made.
+The photo of Turtle Hall (`campus` in `pictures.ts`) is by Cẩm Loan. The team got it as a file, so its caption names the photographer without a link. Keep the photographer's consent on file as well.
 
 ### Logos
 

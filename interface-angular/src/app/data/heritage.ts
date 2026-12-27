@@ -27,8 +27,8 @@ export interface Photo {
   /** Where and when it was taken, as far as its source says. */
   taken?: Bilingual;
   author: string;
-  /** The page it comes from. */
-  url: string;
+  /** The page it comes from. Missing for a photo the team got as a file. */
+  url?: string;
   /**
    * For the team; the pages name only the author. Missing for a photo in the public domain, and for one whose owner keeps all rights. The second kind needs
    * written permission before the site is public.

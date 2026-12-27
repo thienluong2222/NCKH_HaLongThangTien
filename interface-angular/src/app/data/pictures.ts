@@ -1,5 +1,4 @@
 import {
-  CC_BY_SA_2,
   CC_BY_SA_4,
   type HeritageEntry,
   type Licence,
@@ -357,20 +356,15 @@ export const PICTURES = {
 
   // The university
   campus: {
-    file: 'photos/ctu-campus',
+    file: 'photos/ctu-turtle-hall',
     widths: [800, 1400, 2048],
-    height: 1536,
+    height: 1363,
     alt: {
-      vi: 'Nhà điều hành Đại học Cần Thơ, tòa nhà xám trắng nhiều tầng bên sân lát đá và cây xanh.',
-      en: 'The main building of Can Tho University, tall and grey-white beside a paved square and trees.',
+      vi: 'Hội trường Rùa của Đại học Cần Thơ nhìn từ trên cao: mái ngói đỏ xòe rộng, sân tròn có hai hồ nước, cờ nhiều màu và hàng cây trong nắng.',
+      en: 'Turtle Hall at Can Tho University from above: a wide roof of red tiles, a round forecourt with two ponds, colourful flags and sunlit trees.',
     },
-    subject: { vi: 'Nhà điều hành Đại học Cần Thơ', en: 'The main building of Can Tho University' },
-    photo: {
-      taken: { vi: '2018', en: '2018' },
-      author: 'Tran Anh Khoa',
-      url: 'https://commons.wikimedia.org/wiki/File:Can_Tho_University_(40996003674).jpg',
-      licence: CC_BY_SA_2,
-    },
+    subject: { vi: 'Hội trường Rùa', en: 'Turtle Hall' },
+    photo: { author: 'Cẩm\u00a0Loan' },
   },
 
   // Recoloured for the bands behind white text

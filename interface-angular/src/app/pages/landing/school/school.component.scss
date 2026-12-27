@@ -99,7 +99,12 @@
 }
 
 .campus__picture {
-  aspect-ratio: 4 / 3; // whole: the photographer's name is in the lower corner
+  aspect-ratio: 3 / 2; // the whole photo
+}
+
+// The credit opens together with the photo, so it never floats beside the diamond.
+.campus__photo {
+  position: relative;
 
   @include scroll-linked {
     animation: open-diamond linear both;
@@ -118,14 +123,8 @@
   }
 }
 
-.campus__caption {
-  padding: var(--space-3) var(--edge) 0;
-  color: var(--ink-soft);
-  font-size: var(--text-xs);
-
-  @media (min-width: 60rem) {
-    padding-inline-end: 0;
-  }
+.credit {
+  inset-inline-end: 0;
 }
 
 .about {

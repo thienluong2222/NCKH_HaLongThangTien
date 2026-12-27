@@ -76,10 +76,12 @@ export class ApiService {
    * POST /api/analyze
    *
    * Emits upload progress first, then the response. Unsubscribing cancels the request.
+   * The language spares the English page a wait: it does not show the question Gemini writes in Vietnamese.
    */
-  analyzeMedia(mediaFile: File): Observable<HttpEvent<AnalysisResponse>> {
+  analyzeMedia(mediaFile: File, language: string): Observable<HttpEvent<AnalysisResponse>> {
     const formData = new FormData();
     formData.append('file', mediaFile);
+    formData.append('language', language);
     return this.http.post<AnalysisResponse>(`${this.baseUrl}/analyze`, formData, {
       reportProgress: true,
       observe: 'events',
