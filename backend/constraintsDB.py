@@ -32,7 +32,7 @@ FEATURE_DISPLAY_NAMES = {
     "Vay sampot": "váy sampot",
     "That lung ban to": "thắt lưng bản to",
     "Deo vong co": "đeo vòng cổ",
-    "Do vai bong": "độ vai bồng",
+    "Do vai bong": "đồ vai bồng",
     "Giap than duoi": "giáp thân dưới",
     "Long may ke dam": "lông mày kẻ đậm",
     "Moi do": "môi đỏ",
@@ -46,7 +46,7 @@ FEATURE_DISPLAY_NAMES = {
     "Cam gay": "cầm gậy",
     
     # === Nghinh Ông ===
-    "Trang phuc bieu dien nghe thuat dan gian": "trang phục biểu diễn nghệ thuật dân gian",
+    "Trang phuc bieu dien nghe thuat nhan gian": "trang phục biểu diễn nghệ thuật dân gian",
     "Xe dieu hanh ruoc ong": "xe diễu hành rước ông",
     "Kieu ruoc ong": "kiệu rước ông",
     "Trang phuc linh": "trang phục lính",
@@ -56,14 +56,14 @@ FEATURE_DISPLAY_NAMES = {
     "Lan su rong": "lân sư rồng",
     "Tau bien": "tàu biển",
     "Trong": "trống",
-    "Cong dinh ong": "cổng đình ông",
+    "Cong lang ong": "cổng lăng ông",
     
     # === Chợ Nổi Cái Răng ===
     "Cay beo": "cây bẹo",
     "Thuyen": "thuyền",
     
     # === Đờn Ca Tài Tử ===
-    "dan kim": "đàn kim",
+    "dan kim": "đàn kìm",
     "dan guitar": "đàn guitar",
     "dan bau": "đàn bầu",
     "dan ty ba": "đàn tỳ bà",
@@ -98,15 +98,15 @@ FEATURE_DISPLAY_NAMES = {
     "Sac Than": "sắc thần",
     
     # === Ooc Bom Bóc ===
-    "Ok bom boc": "Ok Bom Bóc",
+    "Ok om bok": "Ok Bom Bóc",
     "Ghe ngo": "ghe ngo",
     "Den hoa dang": "đèn hoa đăng",
     "Den nuoc": "đèn nước",
-    "Den hoa dang dang thung": "đèn hoa đăng dạng thùng",
-    "Com": "cơm",
+    "Den hoa dang dang thung": "đèn hoa đăng dạng thúng",
+    "Com": "cốm",
     "Khoai": "khoai",
     "Cong tre": "cổng tre",
-    "Cau con ong": "câu con ông",
+    "Cau con ong": "cau con ong",
     "trong Chhay-dam": "trống Chhay-dam",
     "Nguoi mua": "người múa",
     "Chay": "chày",
@@ -134,8 +134,8 @@ CONSTRAINTS_DB = {
         ("is_presence", ["Binh bong dua"], True, 1.0, None),
         ("at_least", ["Binh bong dua"], True, 1.0, 10),
         ("is_on", ["bong dua", "trai dua"], False, 0.5, None),
-        ("at_least_in_frame", ["binh bong dua"], True, 1.0, 2),  # Ít nhất 2 objects cùng frame
-        ("confidence_min", ["binh bong dua"], True, 1.0, 0.8)
+        ("at_least_in_frame", ["Binh bong dua"], True, 1.0, 2),  # Ít nhất 2 objects cùng frame
+        ("confidence_min", ["Binh bong dua"], True, 1.0, 0.8)
     ],
     "Sân Khấu Dù Kê": [
         ("is_on", ["Nguoi bieu dien", "Canh thien nhien trong rung"], False, 0.6, None),
@@ -154,7 +154,7 @@ CONSTRAINTS_DB = {
         ("is_on", ["Nguoi bieu dien", "Do vai bong"], False, 0.6, None),
         ("is_on", ["Nguoi bieu dien", "Giap than duoi"], False, 0.6, None),
         ("is_on", ["Nguoi bieu dien", "Cam vu khi"], False, 0.6, None),
-        ("is_on", ["Nguoi bieu dien", "Ao khoac vai"], False, 0.6, None),
+        ("is_on", ["Nguoi bieu dien", "Ao Khoac vai"], False, 0.6, None),
         ("is_on", ["Nguoi bieu dien", "Rau dai"], False, 0.6, None),
         ("at_least", ["Nguoi bieu dien"], True, 1.0, 1),
         ("at_least", ["Canh thien nhien trong rung"], False, 0.3, 1),
@@ -182,7 +182,7 @@ CONSTRAINTS_DB = {
     ],
 
     "Nghinh Ông": [
-        ("at_least_in_frame", ["Trang phuc bieu dien nghe thuat dan gian", "Xe dieu hanh ruoc ong"], True, 1.0, None),
+        ("at_least_in_frame", ["Trang phuc bieu dien nghe thuat nhan gian", "Xe dieu hanh ruoc ong"], True, 1.0, None),
         ("at_least_in_frame", ["Kieu ruoc ong", "Trang phuc linh"], True, 1.0, None),
         ("at_least_in_frame", ["Trang phuc linh"], False, 0.75, 3),
         ("at_least", ["Trang phuc linh", "Ao dai truyen thong"], False, 0.5, 1),
@@ -191,7 +191,7 @@ CONSTRAINTS_DB = {
         ("at_least", ["Tau bien"], True, 0.6, 1),
         ("at_least", ["Trong"], False, 0.1, 1),
         ("at_least", ["Xe dieu hanh ruoc ong"], False, 0.7, 1),
-        ("at_least", ["Cong dinh ong"], False, 0.2, 1),
+        ("at_least", ["Cong lang ong"], False, 0.2, 1),
         ("at_least", ["Lan su rong"], False, 0.3, 2),
     ],
 
@@ -243,7 +243,7 @@ CONSTRAINTS_DB = {
     ],
 
     "Ooc Bom Bóc": [
-        ("confidence_min", ["Ok bom boc"], True, 1.0, 0.9),
+        ("confidence_min", ["Ok om bok"], True, 1.0, 0.9),
         ("confidence_min", ["Ghe ngo"], True, 1.0, 0.7),
         ("is_presence_in_frame", ["Den hoa dang", "Den nuoc"], True, 1.0, None),
         ("is_presence_in_frame", ["Den hoa dang dang thung", "Den nuoc"], True, 1.0, None),
@@ -280,7 +280,7 @@ SUBCLASS_TO_FESTIVAL = {
     "Nuoc thom": ["Tết Choi Chnam Thmay"],
     "Nguoi tham gia te nuoc": ["Tết Choi Chnam Thmay"],
     "Nguoi mua chan": ["Tết Choi Chnam Thmay"],
-    "Nha su": ["Tết Choi Chnam Thmay"],
+    "Nha su": ["Tết Choi Chnam Thmay", "Lễ hội thác côn"],
     "Nui cat": ["Tết Choi Chnam Thmay"],
     "Nguoi mua": ["Tết Choi Chnam Thmay"],
     "Choi Chnam Thmay": ["Tết Choi Chnam Thmay"],
@@ -304,22 +304,21 @@ SUBCLASS_TO_FESTIVAL = {
     "trong Chhay-dam": ["Ooc Bom Bóc"],
     "Cong tre": ["Ooc Bom Bóc"],
     "Cau con ong": ["Ooc Bom Bóc"],
-    "Ok bom boc": ["Ooc Bom Bóc"],
+    "Ok om bok": ["Ooc Bom Bóc"],
 
     # Chợ nổi Cái Răng
     "Cay beo": ["Chợ nổi Cái Răng"],
     "Thuyen": ["Chợ nổi Cái Răng"],
 
     # Lễ hội thác côn
-    "binh bong dua": ["Lễ hội thác côn"],
-    "hoa sen": ["Lễ hội thác côn"],
-    "nha su": ["Lễ hội thác côn"],
+    "Binh bong dua": ["Lễ hội thác côn"],
+    "Hoa sen": ["Lễ hội thác côn"],
 
     # Nhạc Ngũ Âm người Khmer
     "Ken Srolay pin-piet": ["Nhạc Ngũ Âm người Khmer"],
     "Dan sat Ro-niet-dek": ["Nhạc Ngũ Âm người Khmer"],
-    "Dan cong Coung-touch Coung-thom": ["Nhạc Ngũ Âm người Khmer"],
-    "Dan thuyen Ro-niet-ek": ["Nhạc Ngũ Âm người Khmer"],
+    "Dan cong Coung-tuoch Coung-thom": ["Nhạc Ngũ Âm người Khmer"],
+    "Dan thuyen Ro niet ek": ["Nhạc Ngũ Âm người Khmer"],
     "Trong lon Sakho-thom": ["Nhạc Ngũ Âm người Khmer"],
     "Trong nho Kha-so-sompho": ["Nhạc Ngũ Âm người Khmer"],
     "Trang phuc Khmer": ["Nhạc Ngũ Âm người Khmer"],
@@ -373,7 +372,7 @@ SUBCLASS_TO_FESTIVAL = {
     "Canh bien": ["Sân Khấu Dù Kê"],
     "Khan ran": ["Sân Khấu Dù Kê"],
     "Cam vu khi": ["Sân Khấu Dù Kê"],
-    "Ao khoac vai": ["Sân Khấu Dù Kê"],
+    "Ao Khoac vai": ["Sân Khấu Dù Kê"],
     "Rau dai": ["Sân Khấu Dù Kê"],
     "Nguoi bieu dien": ["Sân Khấu Dù Kê"],
     "Cam gay": ["Sân Khấu Dù Kê"],
@@ -389,5 +388,5 @@ SUBCLASS_TO_FESTIVAL = {
     "Kieu ruoc ong": ["Nginh Ông"],
     "Trong": ["Nginh Ông"],
     "Xe dieu hanh ruoc ong": ["Nginh Ông"],
-    "Cong dinh ong": ["Nginh Ông"]
+    "Cong lang ong": ["Nginh Ông"]
 }

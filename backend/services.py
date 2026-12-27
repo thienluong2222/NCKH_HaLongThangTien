@@ -18,6 +18,23 @@ import json
 load_dotenv()
 API_KEY = os.getenv("GEMINI_API_KEY")
 
+
+def llm_text(message) -> str:
+    """
+    Lấy phần chữ trong câu trả lời của LLM.
+    Gemini có lúc trả content là chuỗi, có lúc là danh sách các phần (chuỗi hoặc dict có 'text').
+    """
+    content = message.content
+    if not isinstance(content, str):
+        content = "".join(
+            part if isinstance(part, str) else part.get("text") or ""
+            for part in content
+        )
+    content = content.strip()
+    if not content:
+        raise ValueError("LLM trả về nội dung rỗng")
+    return content
+
 # ==========================================
 # PHẦN 1: YOLO PIPELINE 
 # ==========================================
@@ -1211,7 +1228,7 @@ Hãy sinh câu hỏi:
 """
         
         try:
-            result = self.llm.invoke(prompt).content.strip()
+            result = llm_text(self.llm.invoke(prompt))
             # Loại bỏ dấu ngoặc kép nếu có
             if result.startswith('"') and result.endswith('"'):
                 result = result[1:-1]
@@ -1461,7 +1478,7 @@ Hãy sinh câu hỏi:
         
         parser = JsonOutputParser()
         try:
-            result = self.llm.invoke(prompt).content
+            result = llm_text(self.llm.invoke(prompt))
             # Clean markdown if exists
             if "```json" in result:
                 result = result.split("```json")[1].split("```")[0]

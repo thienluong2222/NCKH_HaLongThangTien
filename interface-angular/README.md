@@ -10,7 +10,16 @@ npm start        # http://localhost:4200
 npm run build    # production build in dist/
 ```
 
-The backend has to be running on port 5001. With `npm start` the site calls it there directly (`src/environments/environment.ts`). The production build calls `/api` on its own address; in Docker, nginx forwards that to the backend (`nginx.conf`).
+The backend has to be running on port 5001. Start it in a second terminal, from the `backend` folder (PowerShell):
+
+```powershell
+..\venv\Scripts\python.exe -m pip install flask flask-cors   # once, if they are missing
+..\venv\Scripts\python.exe app.py
+```
+
+It reads its Gemini key from `backend/.env` (see `.env.example`). http://localhost:5001/api/health answers `healthy` when it is ready.
+
+With `npm start` the site calls it there directly (`src/environments/environment.ts`). The production build calls `/api` on its own address; in Docker, nginx forwards that to the backend (`nginx.conf`).
 
 ## Pages
 
@@ -25,6 +34,8 @@ The backend has to be running on port 5001. With `npm start` the site calls it t
 A file chosen on the introduction, or dropped anywhere on it, is analysed at once and the visitor is taken to `/identify`.
 
 English is the main language. The switch in the header changes to Vietnamese, and the browser remembers the choice.
+
+English texts write Vietnamese words without their marks: Cai Rang, Don ca tai tu, dan kim. People, newspapers and decision numbers are stored once, with their marks, and lose them only on the English pages (`name()` in the translation service).
 
 ## Where things are
 
@@ -65,7 +76,7 @@ src/app/
 │   ├── picture            A picture that fills its box, in the smallest file that is sharp
 │   ├── soft-picture       The colours of a photograph, or of the visitor's own picture, out of focus, as a background
 │   ├── object-plate       The picture of a record and its caption
-│   ├── photo-credit       Photographer and licence
+│   ├── photo-credit       Who took a photograph
 │   ├── picture-note       Which pictures are photographs and which were made with AI
 │   └── header, footer, icon
 ├── motion/
@@ -87,17 +98,19 @@ src/app/
 └── utils/                 Score, upload, colour, page title and motion helpers
 ```
 
+The title of the research project is written once per language, as `school.project` in `public/i18n/`. The introduction and the footer both take it from there. The Vietnamese title is the official one. The English title is a translation made for this site: replace it if the project gets an official one.
+
 ## Add a heritage record
 
 The collection can have any number of records. Nothing on the site states how many there are.
 
 1. **Backend.** Add the rules, the labels and the names of the signs to `backend/constraintsDB.py` (`CONSTRAINTS_DB`, `SUBCLASS_TO_FESTIVAL`, `FEATURE_DISPLAY_NAMES`). The detector has to know those signs.
-2. **Record.** Add an entry to `HERITAGE` in `src/app/data/heritage.ts`. `backendKey` is the name the API sends, spelling included. `slug` is the address of its page: English, lowercase, with hyphens.
+2. **Record.** Add an entry to `HERITAGE` in `src/app/data/heritage.ts`. `backendKey` is the name the API sends, spelling included. `slug` is the address of its page: English, lowercase, with hyphens. Write the English texts without Vietnamese marks.
 3. **Picture.** Run `python scripts/pictures.py path/to/picture.jpg <slug>` and copy the widths it prints to `widths`.
 4. **Signs.** Add labels that are new to `src/app/data/signs.ts`.
 5. **More pictures**, if you have any. List them under the slug in `MORE_PICTURES` in `src/app/data/pictures.ts`.
 
-Everything else follows from the list: the library and its filter, the strip on the introduction, the grid next to the upload box, the links between records, and the photo credits. The strip shows the first twelve records and the grid the first nine; a link leads to the rest. The last tile of the library, which leads to the tool, widens to fill whatever the records leave free in the last row.
+Everything else follows from the list: the library and its filter, the strip on the introduction, the grid next to the upload box, and the links between records. The strip shows the first twelve records and the grid the first nine; a link leads to the rest. The last tile of the library, which leads to the tool, widens to fill whatever the records leave free in the last row.
 
 A new category goes into the type `HeritageCategory` and gets its name under `category` in both language files.
 
@@ -130,15 +143,17 @@ python scripts/pictures.py path/to/picture.jpg banana-boat --widths 640 1200 180
 
 `--box` cuts out an area first. `--tint blue` or `--tint night` recolours the photo for a band with white text on it. `--soft` saves the tiny, blurred copy as well.
 
-Describe the photo in `src/app/data/pictures.ts`. The footer lists every photograph in that file with its credit.
+Describe the photo in `src/app/data/pictures.ts`. Leave `photo` out only while the photographer is unknown.
 
 The yellow frames on the introduction are stored in `landing.ts`, in percent of the picture. If you replace or crop one of those photographs, measure its frames again.
 
 ### Permissions
 
-Thác Côn (Báo Sài Gòn Giải Phóng) and Dù Kê (Báo Quân đội nhân dân) are press photographs. Their owners keep all rights, so they have no `licence`, and the site may show them only with written permission. Keep both letters on file.
+Thac Con (from the newspaper Sai Gon Giai Phong) and Du Ke (from Quan doi nhan dan) are press photographs. Their owners keep all rights, so they have no `licence`, and the site may show them only with written permission. Keep both letters on file.
 
-Creative Commons asks for the author, the licence, and a note that a photo was changed. The first two are in the caption. The note is one sentence for the whole site, `footer.photosNote`, under the photo credits in the footer; do not remove it. Changed copies of BY-SA photographs stay under the same licence.
+Creative Commons asks for the author, the licence, and a note that a photo was changed. The captions show only the author's name, by the team's choice; it links to the source page, which states the licence. The site has no note about changes. `licence` in the data keeps track of the terms of each photo. Changed copies of BY-SA photographs stay under the same licence.
+
+The photo of the campus (`campus` in `pictures.ts`) is shown without a name, also by the team's choice. The university did not make it: it is by Tran Anh Khoa, from Wikimedia Commons, and its licence (CC BY-SA 2.0) asks for the name. Keep the signature in its lower right corner in view, or replace the photo with one the university made.
 
 ### Logos
 
