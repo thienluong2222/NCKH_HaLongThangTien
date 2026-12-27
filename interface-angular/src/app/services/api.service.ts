@@ -1,16 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
+import { Observable, firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { 
-  HealthResponse,
+import {
+  AnalysisResponse,
   FestivalsResponse,
-  VideoAnalysisResponse,
-  AnswerRequest,
-  AnswerResponse,
+  HealthResponse,
+  HistoryDetailResponse,
   HistoryListResponse,
-  HistoryDetailResponse
 } from '../models/api.models';
-import { firstValueFrom, catchError, of } from 'rxjs';
 
 /**
  * API Service - Centralized service for backend communication
@@ -74,50 +72,37 @@ export class ApiService {
   // ==========================================
 
   /**
-   * Upload and analyze media (video or image) for festival detection
+   * Upload an image or video and look for heritage signs in it.
    * POST /api/analyze
-   * @param mediaFile - Video or image file to analyze
+   *
+   * Emits upload progress first, then the response. Unsubscribing cancels the request.
+   * The language spares the English page a wait: it does not show the question Gemini writes in Vietnamese.
    */
-  async analyzeMedia(mediaFile: File): Promise<VideoAnalysisResponse | null> {
-    try {
-      const formData = new FormData();
-      formData.append('file', mediaFile);
-
-      return await firstValueFrom(
-        this.http.post<VideoAnalysisResponse>(`${this.baseUrl}/analyze`, formData)
-      );
-    } catch (error) {
-      this.logError('Media analysis failed', error);
-      throw error; // Re-throw to let caller handle
-    }
+  analyzeMedia(mediaFile: File, language: string): Observable<HttpEvent<AnalysisResponse>> {
+    const formData = new FormData();
+    formData.append('file', mediaFile);
+    formData.append('language', language);
+    return this.http.post<AnalysisResponse>(`${this.baseUrl}/analyze`, formData, {
+      reportProgress: true,
+      observe: 'events',
+    });
   }
 
   /**
-   * @deprecated Use analyzeMedia instead
-   * Legacy method - redirects to analyzeMedia
-   */
-  async analyzeVideo(videoFile: File): Promise<VideoAnalysisResponse | null> {
-    return this.analyzeMedia(videoFile);
-  }
-
-  /**
-   * Submit answer for Human-in-the-Loop clarification
+   * Answer a clarification question. The backend reads the answer as Vietnamese free text.
    * POST /api/answer
-   * @param requestId - Request ID from analysis
-   * @param answer - User's answer to clarification question
    */
-  async submitAnswer(requestId: string, answer: string): Promise<AnswerResponse | null> {
-    try {
-      return await firstValueFrom(
-        this.http.post<AnswerResponse>(`${this.baseUrl}/answer`, {
-          request_id: requestId,
-          answer: answer
-        })
-      );
-    } catch (error) {
-      this.logError('Submit answer failed', error);
-      throw error;
-    }
+  submitAnswer(requestId: string, answer: string): Observable<AnalysisResponse> {
+    return this.http.post<AnalysisResponse>(`${this.baseUrl}/answer`, { request_id: requestId, answer });
+  }
+
+  /**
+   * Stop asking and decide with the evidence so far. Also ends the session,
+   * which is what makes the backend delete the uploaded file.
+   * POST /api/skip
+   */
+  skipQuestions(requestId: string): Observable<AnalysisResponse> {
+    return this.http.post<AnalysisResponse>(`${this.baseUrl}/skip`, { request_id: requestId });
   }
 
   // ==========================================
@@ -195,41 +180,7 @@ export class ApiService {
     }
   }
 
-  // ==========================================
-  // Error Handling
-  // ==========================================
-
-  /**
-   * Parse error response into user-friendly message
-   */
-  parseError(error: any): string {
-    if (error instanceof HttpErrorResponse) {
-      if (error.error?.error) {
-        return error.error.error;
-      }
-      
-      switch (error.status) {
-        case 0:
-          return 'Không thể kết nối đến server. Vui lòng kiểm tra kết nối mạng.';
-        case 400:
-          return 'Yêu cầu không hợp lệ. Vui lòng kiểm tra dữ liệu đầu vào.';
-        case 404:
-          return 'Không tìm thấy tài nguyên yêu cầu.';
-        case 413:
-          return 'File quá lớn. Vui lòng chọn file nhỏ hơn 500MB.';
-        case 500:
-          return 'Lỗi server. Vui lòng thử lại sau.';
-        case 503:
-          return 'Services backend chưa sẵn sàng. Vui lòng thử lại sau.';
-        default:
-          return `Lỗi không xác định (${error.status})`;
-      }
-    }
-    
-    return 'Đã xảy ra lỗi không xác định';
-  }
-
-  private logError(message: string, error: any): void {
+  private logError(message: string, error: unknown): void {
     console.error(`[API Service] ${message}:`, error);
   }
 }

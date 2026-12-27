@@ -46,16 +46,18 @@ curl -X GET http://localhost:5001/api/festivals
 
 
 # ==========================================
-# 3. ANALYZE VIDEO
+# 3. ANALYZE IMAGE OR VIDEO
 # ==========================================
-# Upload và phân tích video để nhận diện lễ hội
-# Supported formats: mp4, avi, mov, mkv, webm
+# Upload và phân tích ảnh hoặc video để nhận diện lễ hội
+# Supported formats: jpg, jpeg, png, bmp, gif, mp4, avi, mov, mkv, webm
+# language: "vi" (mặc định) thì Gemini viết câu hỏi, "en" thì dùng câu hỏi soạn sẵn
 
-curl -X POST http://localhost:5001/api/video \
-  -F "video=@/path/to/your/video.mp4"
+curl -X POST http://localhost:5001/api/analyze \
+  -F "file=@/path/to/your/video.mp4" \
+  -F "language=vi"
 
 # Windows PowerShell:
-# curl.exe -X POST http://localhost:5001/api/video -F "video=@C:\path\to\video.mp4"
+# curl.exe -X POST http://localhost:5001/api/analyze -F "file=@C:\path\to\video.mp4" -F "language=vi"
 
 # Response khi cần hỏi thêm:
 # {
@@ -89,7 +91,8 @@ curl -X POST http://localhost:5001/api/video \
 # 4. SUBMIT ANSWER (Human-in-the-Loop)
 # ==========================================
 # Gửi câu trả lời cho câu hỏi làm rõ
-# Sử dụng request_id từ response của /api/video
+# Sử dụng request_id từ response của /api/analyze
+# Câu theo mẫu "Có đèn nước. Không có ghe ngo. Tôi không rõ." được đọc ngay, chữ tự gõ thì cần Gemini
 
 curl -X POST http://localhost:5001/api/answer \
   -H "Content-Type: application/json" \

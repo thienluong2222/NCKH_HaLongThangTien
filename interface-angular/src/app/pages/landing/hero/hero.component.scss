@@ -1,0 +1,316 @@
+@use '../../../../styles/mixins' as *;
+
+:host {
+  --column: clamp(23rem, 37vw, 38rem); // width of the text on the banner
+  --banner: calc(var(--edge) + var(--column) + clamp(1.5rem, 3vw, 3.5rem));
+  --signs: 5.25rem;
+
+  display: block;
+  background: var(--sheet);
+
+  @media (max-width: 59.99rem) {
+    --column: calc(100vw - 2 * var(--edge));
+  }
+}
+
+.hero {
+  position: relative;
+  overflow: hidden; // the label crosses it on its way to the headline
+  view-timeline-name: --hero;
+
+  // The first screen ends below the button; the picture takes what the text leaves of it.
+  @media (max-width: 59.99rem) {
+    display: flex;
+    flex-direction: column;
+    min-block-size: calc(100svh - var(--head) + 5.5rem);
+  }
+
+  @media (min-width: 60rem) {
+    block-size: clamp(33rem, calc(100svh - var(--head)), 60rem);
+  }
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ink);
+
+  @media (max-width: 59.99rem) {
+    flex: 1;
+    min-block-size: 11rem;
+    max-block-size: 27rem;
+  }
+
+  @media (min-width: 60rem) {
+    position: absolute;
+    inset: 0 0 0 calc(var(--banner) - 6vw);
+  }
+}
+
+// While the page scrolls on, the picture stays behind a little.
+.stage__drift {
+  position: absolute;
+  inset: 0;
+
+  @include scroll-linked {
+    animation: stay-behind linear both;
+    animation-timeline: --hero;
+    animation-range: exit 0% exit 100%;
+  }
+}
+
+@keyframes stay-behind {
+  to {
+    transform: translateY(24%);
+  }
+}
+
+.finder {
+  z-index: 4;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.scene--under {
+  z-index: 1;
+  visibility: visible;
+
+  .found,
+  .credit {
+    visibility: hidden;
+  }
+}
+
+.scene--on {
+  z-index: 3;
+  visibility: visible;
+}
+
+// Size and position are set by the component, which knows where the sign is.
+.cover {
+  position: absolute;
+
+}
+
+.cover__picture {
+  block-size: 100%;
+}
+
+// The sign in yellow, whatever else was found in white.
+.found {
+  --frame: 2px;
+  border-color: #fff;
+
+  &.cut {
+    display: none;
+  }
+}
+
+.found--sign {
+  z-index: 1; // its label stays in front of the other frames
+  --frame: 3px;
+  --label-size: clamp(min(1rem, 5vw), 1.4vw, 1.25rem);
+  border-color: var(--found);
+
+  @media (min-width: 60rem) {
+    --frame: 4px;
+  }
+}
+
+.credit {
+  inset-inline-end: 0;
+}
+
+.credit--start {
+  inset-inline: 0 auto;
+}
+
+.banner {
+  padding: var(--space-5) var(--edge) 1.6rem;
+  border-block-end: 0.75rem solid var(--sky);
+
+  @media (min-width: 60rem) {
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    inline-size: var(--banner);
+    block-size: calc(100% - var(--signs));
+    padding: 0 0 0 var(--edge);
+  }
+}
+
+.headlines {
+  display: grid;
+  align-items: end; // a shorter headline stays next to the paragraph
+  // The longest line is a little under seven times as wide as the letters are high.
+  font-size: min(11.4vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+
+  @media (min-width: 60rem) {
+    font-size: min(calc(var(--column) / 6.9), 8.5svh);
+    line-height: 1.17;
+
+    // In English the names are longer and take two lines, so five lines share the height above the paragraph.
+    &:lang(en) {
+      font-size: clamp(2.4rem, calc(14.8svh - 3.24rem), calc(var(--column) / 6.9));
+    }
+  }
+}
+
+.headline {
+  grid-area: 1 / 1;
+  visibility: hidden;
+
+  > span {
+    display: block;
+  }
+
+  > :last-child {
+    white-space: normal; // the name of the tradition may take two lines
+  }
+
+  i {
+    font-style: normal;
+  }
+
+  .sign-label {
+    margin: 0.075em 0 0.06em -0.02em;
+    padding: 0 0.2em 0.05em;
+    font-weight: 800;
+    transform-origin: 0 0;
+  }
+}
+
+.headline--on {
+  visibility: visible;
+}
+
+.banner__text {
+  max-inline-size: min(31rem, var(--column));
+  margin-block-start: 0.9rem;
+
+  @media (min-width: 60rem) {
+    margin-block-start: clamp(1rem, 2.6svh, 1.75rem);
+  }
+}
+
+.banner__button {
+  margin-block-start: 1.15rem;
+
+  @media (min-width: 60rem) {
+    margin-block-start: clamp(1.1rem, 3svh, 2rem);
+  }
+}
+
+// The three signs by name, to choose one or to stop the change.
+.signs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  padding: var(--space-2) var(--edge);
+
+  @media (min-width: 60rem) {
+    position: absolute;
+    inset: auto auto 0 0;
+    z-index: 3;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: clamp(0.75rem, calc(3.4vw - 1.4rem), 2rem);
+    inline-size: calc(var(--banner) - 6vw);
+    block-size: var(--signs);
+    padding-block: 0;
+    padding-inline-end: 0;
+    background: var(--sheet);
+  }
+}
+
+.signs__item {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--time-fast) ease;
+
+  @include hover {
+    color: var(--blue);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--ink);
+  }
+
+  @media (min-width: 60rem) {
+    font-size: clamp(1rem, 1.2vw, 1.0625rem);
+  }
+}
+
+.signs__name::first-letter {
+  text-transform: uppercase;
+}
+
+// Under the sign on show. While the pictures change by themselves it runs along with the time that is left.
+.signs__line {
+  position: absolute;
+  inset: auto 0 0.3rem;
+  block-size: 3px;
+  background: var(--blue);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+
+  [aria-pressed='true'] > & {
+    transform: none;
+  }
+}
+
+.signs__play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  app-icon {
+    transition: transform var(--time-press) var(--ease-out);
+  }
+
+  @include press {
+    app-icon {
+      transform: scale(0.85);
+    }
+  }
+}

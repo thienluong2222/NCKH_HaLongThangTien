@@ -1,0 +1,41 @@
+// Shared by the global styles and the components. Nothing in here writes CSS by itself.
+
+// For a mouse or trackpad only: on a touch screen the hover state would stay behind after a tap.
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+// The answer to a press. Visitors who ask for less motion get no change of size.
+@mixin press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      @content;
+    }
+  }
+}
+
+// Motion that follows the scroll position. Older browsers, and visitors who ask for less motion, get the end result.
+@mixin scroll-linked {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      // Angular renames the keyframes of a component. In the minified build it overlooks an "animation" that comes
+      // first in a block inside @media or @supports, and the motion is gone. So something else comes first.
+      --scroll-linked: 1;
+      @content;
+    }
+  }
+}
+
+// A frame of which only the corners are left, like the viewfinder of a camera. The frame that searches a picture.
+@mixin corners($arm: 1.5rem, $line: 3px) {
+  $shown: linear-gradient(#000 0 0);
+  border: $line solid currentColor;
+  mask-image: $shown, $shown, $shown, $shown;
+  mask-position: 0 0, 100% 0, 0 100%, 100% 100%;
+  mask-repeat: no-repeat;
+  mask-size: $arm $arm;
+}

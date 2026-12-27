@@ -1,0 +1,228 @@
+@use '../../../../styles/mixins' as *;
+
+.read {
+  padding-block: var(--room) clamp(3rem, 6vw, 5rem);
+  background: var(--paper);
+}
+
+// The colours of the festival, coming up from the lower right.
+.glow {
+  --glow: 0.34;
+  mask-image: linear-gradient(200deg, transparent 18%, #000 62%, transparent 96%);
+}
+
+.grid {
+  @media (min-width: 60rem) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+}
+
+.title {
+  grid-column: 1 / -1;
+  margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.show {
+  @media (min-width: 60rem) {
+    position: sticky;
+    inset-block-start: calc(var(--head) + 1.25rem);
+    align-self: start;
+    inline-size: min(54vw, 48.5rem, calc((100svh - var(--head) - 18rem) * 1.5)); // the page stops growing, so does this
+  }
+}
+
+.shot,
+.shot__picture {
+  position: relative;
+}
+
+.shot__photo {
+  block-size: 100%;
+}
+
+// A band of light runs across the photo once; the frames stay behind where it found something.
+.scan {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 28%;
+    border-inline-end: 3px solid #fff;
+    background: linear-gradient(90deg, transparent, rgb(0 175 239 / 45%));
+    transform: translateX(calc(100cqw + 6px)); // gone, on the far side
+    transition: transform 1050ms var(--ease-in-out);
+  }
+
+  .read[data-step='0'] &::before {
+    transform: translateX(-102%);
+  }
+}
+
+.credit {
+  inset-inline-end: 0;
+
+  // On phones it would cover the frame around the palanquin.
+  @media (max-width: 59.99rem) {
+    --underline: var(--control);
+    position: static;
+    padding: 0.7rem var(--inset) 0;
+    background: var(--sheet);
+    color: var(--ink-soft);
+  }
+}
+
+.show {
+  --inset: 1.5rem;
+
+  @media (max-width: 23rem) {
+    --inset: 1rem;
+  }
+}
+
+.sum {
+  position: relative;
+  isolation: isolate;
+  padding: 1.1rem var(--inset) 0.9rem;
+  background: var(--sheet);
+}
+
+.rule {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+  padding-block: 0.3rem;
+  font-size: 1rem;
+  line-height: 1.5;
+
+  span {
+    flex: 1 1 8rem;
+  }
+
+  // A light ground slides in behind the rule under the mouse.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-0.5 * var(--inset));
+    z-index: -1;
+    background: var(--paper);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--time-base) var(--ease-out);
+  }
+
+  @include hover {
+    &::before {
+      transform: none;
+    }
+  }
+}
+
+.rule__weight {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+}
+
+.ruler {
+  margin-block-start: var(--space-3);
+}
+
+.steps {
+  @media (max-width: 59.99rem) {
+    display: grid;
+    gap: 1.75rem;
+    margin-block-start: 2.25rem;
+  }
+}
+
+.step {
+  p {
+    max-inline-size: 30rem;
+    margin-block-start: var(--space-3);
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+  }
+
+  @media (min-width: 60rem) {
+    min-block-size: 72svh;
+    padding-block-start: 24svh;
+    color: var(--ink-on-glow);
+    transition: color 300ms ease;
+
+    &:first-child {
+      min-block-size: 58svh;
+      padding-block-start: 12svh;
+    }
+  }
+}
+
+.step__title {
+  font-size: clamp(1.625rem, 2.6vw, 2.375rem);
+}
+
+// What each step brings: frames, then rules, then the score.
+.found {
+  clip-path: inset(-3rem -12rem -1px -1px);
+  transition:
+    clip-path 520ms var(--ease-in-out),
+    opacity var(--time-base) ease;
+
+  // In the order in which the scan reaches them: the soldier stands left of the palanquin.
+  &:nth-of-type(1) {
+    transition-delay: 460ms, 0ms;
+  }
+
+  &:nth-of-type(2) {
+    transition-delay: 180ms, 0ms;
+  }
+}
+
+.found--aside {
+  opacity: 0.25;
+}
+
+.sum,
+.rule,
+.ruler {
+  transition:
+    opacity 320ms ease,
+    transform 420ms var(--ease-out);
+}
+
+.rule:nth-child(2) {
+  transition-delay: 90ms;
+}
+
+.read[data-step='0'] {
+  .found {
+    clip-path: inset(-3rem 100% 100% -1px);
+    transition-delay: 0ms;
+  }
+}
+
+.read[data-step='0'],
+.read[data-step='1'] {
+  .sum {
+    opacity: 0;
+  }
+
+  .rule {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+.read[data-step='1'] .step:nth-child(1),
+.read[data-step='2'] .step:nth-child(2),
+.read[data-step='3'] .step:nth-child(3) {
+  color: var(--ink);
+}

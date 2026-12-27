@@ -1,0 +1,104 @@
+@use '../../../../styles/mixins' as *;
+
+.limits {
+  overflow: clip;
+  background: var(--sheet);
+
+  @media (min-width: 60rem) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    padding-block: var(--room);
+    padding-inline-start: var(--edge);
+  }
+}
+
+// The colours of the race run out of the photograph and under the text.
+.glow {
+  --glow: 0.36;
+  mask-image: linear-gradient(280deg, #000 30%, transparent 88%);
+}
+
+.text {
+  p {
+    max-inline-size: 34rem;
+    margin-block-start: 1.25rem;
+  }
+
+  @media (max-width: 59.99rem) {
+    padding: var(--room) var(--edge) var(--space-6);
+  }
+}
+
+.ruler {
+  max-inline-size: 34rem;
+  margin-block-start: var(--space-6);
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 1280 / 853;
+  overflow: clip;
+  view-timeline-name: --race;
+}
+
+.photo__picture {
+  block-size: 100%;
+}
+
+.credit {
+  inset-inline-end: 0;
+}
+
+// Only where it can move: a frame that stands still would look like a find.
+.search {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: none;
+  inline-size: 24%;
+  aspect-ratio: 1.2;
+  color: #fff;
+  filter: drop-shadow(0 0 1px rgb(13 33 56 / 80%));
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    @include corners(clamp(1.25rem, 2.4vw, 2.25rem), 4px);
+  }
+
+  @include scroll-linked {
+    display: block;
+    animation: wander var(--ease-in-out) both;
+    animation-timeline: --race;
+    animation-range: cover 12% cover 88%;
+  }
+}
+
+// Shares of its own size: the photo is about four of them wide and three and a half high.
+@keyframes wander {
+  0% {
+    transform: translate(8%, 150%);
+  }
+
+  20% {
+    transform: translate(92%, 42%);
+  }
+
+  40% {
+    transform: translate(176%, 118%);
+  }
+
+  58% {
+    transform: translate(118%, 206%) scale(1.15);
+  }
+
+  78% {
+    transform: translate(262%, 132%);
+  }
+
+  100% {
+    transform: translate(292%, 18%) scale(0.92);
+  }
+}

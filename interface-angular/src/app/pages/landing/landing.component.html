@@ -1,0 +1,33 @@
+<app-hero (choose)="picker.click()" />
+<app-market />
+<app-read #how />
+<app-ask #how />
+<app-gallery />
+<app-limits />
+<app-school />
+<app-close (choose)="picker.click()" />
+
+<input
+  #picker
+  class="visually-hidden"
+  type="file"
+  tabindex="-1"
+  aria-hidden="true"
+  [accept]="accept"
+  (change)="onPick(picker)"
+/>
+
+<div class="drop on-blue" [class.drop--on]="dragging()" aria-hidden="true">
+  <p class="drop__text">{{ 'landing.drop' | translate }}</p>
+</div>
+
+<div role="alert">
+  @if (problem(); as reason) {
+    <div class="notice">
+      <p>{{ 'problem.' + reason | translate }}</p>
+      <button type="button" class="notice__close" [attr.aria-label]="'landing.dismiss' | translate" (click)="problem.set(null)">
+        <app-icon name="close" />
+      </button>
+    </div>
+  }
+</div>

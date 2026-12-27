@@ -1,0 +1,278 @@
+@use '../../../../styles/mixins' as *;
+
+.ask {
+  overflow-x: clip; // the panel comes in from the right
+  padding-block-start: var(--room);
+  background: var(--sheet);
+
+  @media (max-width: 59.99rem) {
+    padding-block-end: var(--room);
+  }
+}
+
+.head {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-end: clamp(1.75rem, 3.4vw, 3.25rem);
+
+  p {
+    max-inline-size: 34rem;
+  }
+
+  @media (min-width: 60rem) {
+    grid-template-columns: auto minmax(0, 27rem);
+    justify-content: space-between;
+    align-items: end;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+}
+
+.title {
+  font-size: clamp(2.25rem, 4.4vw, 4.125rem);
+}
+
+.stage {
+  @media (min-width: 60rem) {
+    position: relative;
+    block-size: min(calc(100svh - var(--head)), calc(100vw / var(--ratio)));
+  }
+}
+
+// The photograph opens from a frame to the full width of the window as it scrolls in.
+.photo {
+  container-type: size;
+  position: relative;
+  aspect-ratio: var(--ratio);
+  overflow: clip;
+  background: var(--ink);
+
+  @include scroll-linked {
+    animation: open-up linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 46%;
+  }
+
+  @media (min-width: 60rem) {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+}
+
+@keyframes open-up {
+  from {
+    clip-path: inset(9% 16% 9% 6%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+// The whole picture, large enough to fill its place; the instruments stay left of the panel.
+.cover {
+  --width: max(100cqw, calc(100cqh * var(--ratio)));
+  position: absolute;
+  inset-block-start: calc((100cqh - var(--width) / var(--ratio)) * 0.35);
+  inset-inline-start: calc((100cqw - var(--width)) * 0.35);
+  inline-size: var(--width);
+  aspect-ratio: var(--ratio);
+}
+
+.cover__picture {
+  block-size: 100%;
+}
+
+// Around an instrument from the list: corners while someone points at it, a frame and its name once it is ticked.
+// White, because it was the visitor who saw it, not the system.
+.spot {
+  position: absolute;
+  cursor: pointer;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    color: #fff;
+    opacity: 0;
+    transition:
+      opacity var(--time-fast) ease,
+      transform var(--time-base) var(--ease-out),
+      clip-path 420ms var(--ease-in-out);
+  }
+
+  &::before {
+    transform: scale(1.12);
+    @include corners(1.25rem, 3px);
+  }
+
+  &::after {
+    border: 3px solid;
+    clip-path: inset(0 100% 100% 0);
+  }
+}
+
+.spot--near::before {
+  opacity: 1;
+  transform: none;
+}
+
+.spot--on::after {
+  opacity: 1;
+  clip-path: inset(0);
+}
+
+.spot__name {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  padding: 0.16em 0.55em 0.24em;
+  background: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(min(0.875rem, 3.6vw), 1.15vw, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition:
+    opacity var(--time-fast) ease,
+    transform var(--time-base) var(--ease-out);
+
+  .spot--on > & {
+    opacity: 1;
+    transform: none;
+  }
+
+  .spot--end > & {
+    inset-inline: auto 0;
+  }
+
+  .spot--inside > & {
+    inset-block: 0 auto;
+  }
+}
+
+.credit {
+  inset-inline-start: 0;
+}
+
+.panel {
+  position: relative;
+  padding: var(--space-5) var(--edge) 0;
+  background: var(--sheet);
+
+  // The stripe of the brand runs along the top once there is enough to decide.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 0.75rem;
+    background: var(--sky);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 520ms var(--ease-in-out);
+  }
+
+  @media (min-width: 60rem) {
+    position: absolute;
+    inset: auto 0 0 auto;
+    inline-size: calc(var(--edge) + min(24rem, 33vw));
+    padding: 2.4rem var(--edge) 1.6rem clamp(1.5rem, 2.2vw, 2.25rem);
+  }
+}
+
+.panel--enough::before {
+  transform: none;
+}
+
+.question {
+  margin-block-end: 0.7rem;
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-block-size: 3.1rem;
+  padding: 0.55rem var(--space-4);
+  border: 1.5px solid var(--control);
+  border-radius: var(--radius);
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color var(--time-fast) ease,
+    border-color var(--time-fast) ease;
+
+  & + & {
+    margin-block-start: var(--space-2);
+  }
+
+  &:has(:checked) {
+    border-color: var(--blue);
+    background: var(--paper);
+  }
+
+  @include press {
+    .tick__box {
+      transform: scale(0.82);
+    }
+  }
+
+  &:has(:focus-visible) {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+.tick--near {
+  border-color: var(--blue);
+}
+
+.tick__box {
+  flex: none;
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  margin: 0;
+  accent-color: var(--blue);
+  transition: transform var(--time-press) var(--ease-out);
+
+  &:focus-visible {
+    outline: none; // the whole row shows it
+  }
+}
+
+.tick__name {
+  display: block; // ::first-letter does nothing on inline text
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.ruler {
+  margin-block-start: 1.75rem;
+}
+
+.verdict {
+  min-block-size: 1.4em;
+  margin-block-start: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  transition: color var(--time-base) ease;
+
+  .panel--enough & {
+    color: var(--blue);
+  }
+}

@@ -21,8 +21,6 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Tận dụng file cấu hình CPU của bạn
 COPY requirements-cpu.txt .
 RUN pip install --upgrade pip && \
-    # Cài thêm lõi openvino để kích hoạt tính năng tăng tốc dự đoán CPU
-    pip install openvino openvino-telemetry && \
     pip install -r requirements-cpu.txt
 
 # Hút mỡ triệt để Virtual Environment
@@ -69,4 +67,4 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5001/api/health')" || exit 1
 
 # Sessions and history are kept in process memory.
-CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "--threads", "2", "--timeout", "300", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:5001", "--workers", "1", "--threads", "8", "--timeout", "300", "app:app"]

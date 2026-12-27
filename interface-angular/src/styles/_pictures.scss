@@ -1,0 +1,73 @@
+@use 'mixins' as *;
+
+// Every picture answers the mouse the same way: it comes closer, and the corners of the viewfinder close in on it.
+.framed {
+  --frame-inset: 0.875rem;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--board);
+
+  img {
+    transition: transform 520ms var(--ease-out);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--frame-inset);
+    color: #fff;
+    opacity: 0;
+    transform: scale(1.08);
+    transition:
+      opacity var(--time-fast) ease,
+      transform var(--time-base) var(--ease-out);
+    pointer-events: none;
+    @include corners(var(--frame-arm, 1.75rem), 3px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .framed:hover,
+  .opens:hover .framed {
+    img {
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1.06);
+      }
+    }
+
+    &::after {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+// A link around a picture and its name.
+.opens {
+  text-decoration: none;
+
+  @include press {
+    .framed img {
+      transform: scale(1.02);
+    }
+  }
+
+  &:focus-visible .framed::after {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+.opens__name {
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--time-fast) ease;
+
+  @media (hover: hover) and (pointer: fine) {
+    .opens:hover & {
+      text-decoration-color: var(--name-line, var(--blue));
+    }
+  }
+}

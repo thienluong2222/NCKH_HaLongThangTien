@@ -1,0 +1,35 @@
+<section class="school" aria-labelledby="school-title">
+  <div class="page grid">
+    <div class="sign">
+      <img class="sign__ctu" src="images/brand/ctu-640.webp" width="640" height="640" loading="lazy" [alt]="'school.university' | translate" />
+      <h2 id="school-title" class="sign__name">
+        {{ 'school.college' | translate }}&ngsp;
+        <small [attr.lang]="i18n.currentLang() === 'vi' ? 'en' : 'vi'">{{ 'school.collegeOther' | translate }}</small>
+      </h2>
+    </div>
+    <img class="cict" src="images/brand/cict-640.webp" width="676" height="640" loading="lazy" alt="CICT" />
+
+    <div class="campus">
+      <figure class="campus__photo">
+        <app-picture class="campus__picture" [picture]="campus" sizes="(min-width: 60rem) 56vw, 67vw" />
+        <figcaption class="credit">{{ i18n.pick(campus.subject) }}. <app-photo-credit [photo]="campus.photo" /></figcaption>
+      </figure>
+    </div>
+
+    <div class="about">
+      <p class="lead" appArrive="rise">{{ 'landing.project' | translate: { title: 'school.project' | translate } }}</p>
+      <ul class="team" appArrive="each" [attr.aria-label]="'landing.team' | translate">
+        @for (person of team; track person.name) {
+          <li class="team__person">
+            <b class="team__name">{{ i18n.name(person.name) }}</b>&ngsp;<span class="team__role">{{ i18n.pick(person.role) }}</span>
+          </li>
+        }
+      </ul>
+      <ul class="links">
+        <li><a class="link" [href]="links.college" target="_blank" rel="noopener">{{ 'landing.collegeSite' | translate }}</a></li>
+        <li><a class="link" [href]="links.university" target="_blank" rel="noopener">{{ 'landing.universitySite' | translate }}</a></li>
+        <li><a class="link" [href]="links.source" target="_blank" rel="noopener">{{ 'footer.source' | translate }}</a></li>
+      </ul>
+    </div>
+  </div>
+</section>

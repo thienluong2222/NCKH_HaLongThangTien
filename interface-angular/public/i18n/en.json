@@ -1,0 +1,233 @@
+{
+  "shell": {
+    "skip": "Skip to main content",
+    "nav": "Pages",
+    "menu": "Menu",
+    "close": "Close",
+    "tagline": "Mekong Delta heritage, recognised",
+    "introduction": "Introduction",
+    "identify": "Identify",
+    "library": "Heritage",
+    "how": "How it works",
+    "switchLanguage": "Tiếng Việt",
+    "newTab": "(opens in a new tab)"
+  },
+  "school": {
+    "university": "Can Tho University",
+    "college": "College of Information and Communication Technology",
+    "collegeOther": "Trường Công\u00a0nghệ Thông\u00a0tin và\u00a0Truyền\u00a0thông",
+    "project": "Developing advanced artificial intelligence algorithms for the preservation and analysis of intangible culture in the Mekong\u00a0Delta"
+  },
+  "credit": {
+    "photo": "Photo:",
+    "photos": "Photos:"
+  },
+  "title": {
+    "home": "ICHeritage: identify Mekong Delta heritage from a photo or video",
+    "identify": "Identify a photo or video | ICHeritage",
+    "library": "Heritage of the Mekong Delta | ICHeritage",
+    "entry": "{{name}} | ICHeritage",
+    "notFound": "Page not found | ICHeritage"
+  },
+  "landing": {
+    "lede": "Upload a photo or video. ICHeritage looks for telling costumes, instruments and offerings, then says which Mekong Delta tradition it shows, and why.",
+    "signs": "Choose a sign to look at",
+    "play": "Change pictures automatically",
+    "pause": "Stop changing pictures",
+    "needed": "{{score}} is enough to decide",
+    "marketTitle": "Hang it, sell\u00a0it",
+    "marketLead": "At a floating market, each boat hangs a sample of what it sells from a tall pole called a cay beo. Buyers can tell from far away.",
+    "marketText": "Festivals have signs like that too. The palanquin belongs to Nghinh\u00a0Ong. The coconut flower vase belongs to Thac\u00a0Con. ICHeritage looks for them in your\u00a0picture.",
+    "marketBananas": "Bananas on their way to market.",
+    "marketAbove": "Market boats in Can\u00a0Tho, seen from above.",
+    "readTitle": "How it reads a picture",
+    "findTitle": "Mark each thing",
+    "findText": "The model knows more than a hundred kinds of things. In this photo it marks the palanquin and the soldier costumes. In a video it checks one frame per second.",
+    "compareTitle": "Check the rules",
+    "compareText": "Each tradition has its own set of rules, and a telling sign counts for more. This photo meets two of the rules for Nghinh\u00a0Ong.",
+    "scoreTitle": "Add up the score",
+    "scoreText": "The two rules add up to 1.5. On a scale to 100 that is 81\u00a0points, one short of a result. So it asks\u00a0you.",
+    "sumOf": "Score for {{name}}",
+    "askTitle": "It asks you before it decides",
+    "askText": "The system cannot see everything in a picture. Here it has only recognised the gong circles and the small drum, which gives {{score}} points. Can you help?",
+    "askQuestion": "Can you see these instruments?",
+    "askEnough": "This is Khmer ngu\u00a0am\u00a0music.",
+    "askNotYet": "Not enough to decide yet.",
+    "galleryTitle": "What it can recognise",
+    "galleryText": "Each tradition has its own record: the story, the sources and the signs the system looks for.",
+    "galleryBack": "Show the previous record",
+    "galleryOn": "Show the next record",
+    "galleryAll": "See the whole collection",
+    "limitsTitle": "When unsure, it does not guess",
+    "limitsLead": "Anyone from the delta knows a ngo boat race at a glance. In this photo the system recognises nothing with enough certainty, so it names no tradition.",
+    "limitsText": "When that happens, try another picture that clearly shows costumes, instruments or offerings. The system also only knows the heritage in this collection: a picture of another festival may get no result, or the wrong one.",
+    "project": "ICHeritage is built by the project team of “{{title}}” at Can\u00a0Tho University.",
+    "team": "Team members",
+    "collegeSite": "CICT website",
+    "universitySite": "Can Tho University website",
+    "closeTitle": "Have a festival photo of your own?",
+    "drop": "Drop the file to identify it",
+    "dismiss": "Close this message"
+  },
+  "identify": {
+    "title": "Which tradition is in this picture?",
+    "lede": "Upload a photo or video. The system looks for telling costumes, instruments and offerings, then says which Mekong Delta tradition it shows, and why.",
+    "tool": "Identification tool"
+  },
+  "upload": {
+    "label": "Your photo or video",
+    "choose": "Choose a photo or video",
+    "drop": "or drop a file in this frame",
+    "limits": "JPG, PNG, GIF, BMP, MP4, MOV, AVI, MKV or WEBM, up to 500\u00a0MB. Files are deleted from the server once there is a result.",
+    "analyse": "Identify",
+    "analysing": "Identifying",
+    "change": "Change file",
+    "cancel": "Cancel",
+    "another": "Try another file",
+    "imageAlt": "The photo you chose: {{name}}",
+    "videoLabel": "The video you chose: {{name}}",
+    "noPreview": "Your browser cannot preview this file, but the system can still read it."
+  },
+  "problem": {
+    "format": "The system cannot read this format yet. Use JPG, PNG, GIF, BMP, MP4, MOV, AVI, MKV or WEBM.",
+    "size": "This file is larger than 500\u00a0MB. Trim the video or choose a smaller file.",
+    "offline": "Could not reach the recognition server. Check your connection and try again.",
+    "unavailable": "The recognition server is not ready. Try again in a few minutes.",
+    "timeout": "The server took too long and stopped. Try a shorter clip.",
+    "processing": "This file could not be processed. Try another photo or video.",
+    "session": "The question session has expired. Your file is still here: press Identify to run it again.",
+    "answer": "Your answer was not sent. Please send it again.",
+    "empty": "Answer at least one item, or press See the result now."
+  },
+  "server": {
+    "down": "The recognition server is off. You can still browse the heritage records.",
+    "retry": "Check again"
+  },
+  "record": {
+    "collection": "Heritage it can recognise",
+    "uploading": "Uploading: {{percent}}%",
+    "analysingImage": "Looking for signs in the photo",
+    "analysingVideo": "Looking for signs in the video",
+    "videoHint": "The system checks one frame per second, so a long video can take a few minutes.",
+    "elapsed": "{{seconds}} s",
+    "score": "Match score",
+    "scoreValue": "{{score}} out of 100; 82 is needed",
+    "category": "Category",
+    "community": "Community",
+    "place": "Where",
+    "time": "When",
+    "registered": "National register",
+    "registration": "Decision {{decision}}, {{date}}",
+    "unesco": "UNESCO",
+    "unknown": "Not yet in the team’s data",
+    "alsoPassed": "Also above 82",
+    "open": "Open the full record",
+    "noneTitle": "Not enough signs to decide",
+    "noneText": "The closest is {{name}} with {{score}} points; 82 are needed.",
+    "noneHint": "Try another picture that clearly shows {{signs}}.",
+    "nothingTitle": "Nothing familiar in this picture",
+    "nothingText": "The system only knows the Mekong Delta traditions in its collection. Try a picture that clearly shows costumes, instruments or offerings.",
+    "nothingLink": "See what it knows"
+  },
+  "question": {
+    "title": "Can you see any of these?",
+    "yes": "Yes",
+    "no": "No",
+    "unsure": "Not sure",
+    "note": "Add anything in your own words (optional, Vietnamese works best)",
+    "notePlaceholder": "For example: hình như có trống ở góc phải",
+    "send": "Send answer",
+    "sending": "Reading your answer",
+    "skip": "See the result now",
+    "progress": "Question {{turn}} of up to {{total}}.",
+    "enough": "The signs found are already enough to decide, so you can see the result now."
+  },
+  "evidence": {
+    "titleFinal": "Why this result",
+    "titleSoFar": "What has been found so far",
+    "titleUndecided": "What was found in this file",
+    "closest": "Traditions with signs in the picture",
+    "scaleStart": "50: no signs",
+    "scaleNeed": "82: enough to decide",
+    "points": "{{score}} points",
+    "count": "{{found}} of {{total}} signs of {{name}} found",
+    "sign": "Sign",
+    "weight": "Weight",
+    "found": "Found",
+    "missing": "Not found",
+    "key": "key sign",
+    "rest": "Show {{count}} supporting signs not found",
+    "alone": "No other tradition scored above 50.",
+    "youSaid": "What you told us",
+    "youYes": "Yes: {{sign}}",
+    "youNo": "No: {{sign}}",
+    "youSaidNote": "Your answers count towards the score but are not added to the list of signs."
+  },
+  "rule": {
+    "present": "{{signs}}",
+    "sameFrame": "{{signs}} in the same frame",
+    "together": "{{signs}} next to each other",
+    "certain": "{{signs}}, at least {{count}}% sure",
+    "count": "{{signs}}, {{count}} or more",
+    "countInFrame": "{{signs}}, {{count}} or more in the same frame"
+  },
+  "pictures": {
+    "real": "Real photographs, credited on each record.",
+    "mixed": "Real photographs, credited on each record. The pictures for {{names}} are AI-generated illustrations."
+  },
+  "know": {
+    "title": "Before you rely on a result",
+    "picture": "This Ky Yen festival is in Long Xuyen. The collection only has the one at Binh Thuy.",
+    "scopeTitle": "It only knows this collection",
+    "scopeText": "A picture of another festival may get no result, or be matched to whichever tradition looks most alike.",
+    "notProbabilityTitle": "The score is not a probability",
+    "notProbabilityText": "82 points does not mean 82% certain. The score only says how many telling signs were found.",
+    "checkTitle": "Records can be incomplete",
+    "checkText": "Each record names its sources and says what has not been checked against the national register."
+  },
+  "category": {
+    "festival": "Traditional festivals",
+    "performance": "Folk performing arts",
+    "practice": "Social practices"
+  },
+  "library": {
+    "title": "Heritage of the Mekong\u00a0Delta",
+    "lede": "Festivals, music, theatre and life on the water. Each record gives its sources and the signs the system looks for in a picture.",
+    "filter": "Filter by kind",
+    "all": "All",
+    "count": "Records shown: {{count}}",
+    "inviteTitle": "Saw a festival you can’t name?",
+    "inviteText": "Upload a photo and find out"
+  },
+  "entry": {
+    "back": "Back to the list",
+    "neighbours": "Other records",
+    "prev": "Previous",
+    "signsTitle": "What the system looks for",
+    "keySigns": "Key signs",
+    "supportingSigns": "Supporting signs",
+    "moreTitle": "More pictures",
+    "sourcesTitle": "Sources",
+    "source": {
+      "register": "Register entry",
+      "decision": "Decision",
+      "time": "Dates",
+      "place": "Place"
+    },
+    "next": "Next",
+    "imageMissing": "No illustration yet",
+    "imageCaption": "{{object}} (AI-generated illustration)"
+  },
+  "notFound": {
+    "title": "There is no page here",
+    "text": "The address may have changed or been mistyped.",
+    "home": "Go to the front page",
+    "library": "See the heritage records"
+  },
+  "footer": {
+    "links": "Links",
+    "register": "National heritage register",
+    "source": "Source code",
+    "copyright": "© 2026 Project team of “{{title}}”, Can\u00a0Tho University"
+  }
+}

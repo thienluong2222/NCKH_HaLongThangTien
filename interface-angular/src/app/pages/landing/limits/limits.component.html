@@ -1,0 +1,14 @@
+<section class="limits has-glow" aria-labelledby="limits-title">
+  <app-soft-picture class="glow" [file]="race.file" />
+  <div class="text">
+    <h2 id="limits-title" class="section-title" appArrive="rise">{{ 'landing.limitsTitle' | translate }}</h2>
+    <p class="lead" appArrive="rise">{{ 'landing.limitsLead' | translate }}</p>
+    <app-score-ruler class="ruler" [score]="nothingFound" />
+    <p appArrive="rise">{{ 'landing.limitsText' | translate }}</p>
+  </div>
+  <figure class="photo">
+    <app-picture class="photo__picture" [picture]="race" sizes="(min-width: 60rem) 58vw, 67vw" />
+    <span class="search" aria-hidden="true"></span>
+    <figcaption class="credit"><app-photo-credit [photo]="race.photo" /></figcaption>
+  </figure>
+</section>

@@ -1,0 +1,148 @@
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+
+  @media (min-width: 60rem) {
+    // Same columns as the spread below: the question over the picture, the promise over the record.
+    grid-template-columns: var(--spread-columns);
+    align-items: center;
+    gap: 0;
+  }
+}
+
+.intro__title {
+  font-size: var(--text-2xl); // the tool below is what matters here
+
+  @media (min-width: 60rem) {
+    padding-inline-end: var(--space-6);
+  }
+}
+
+.intro__lede {
+  @media (min-width: 60rem) {
+    padding-inline-start: var(--record-inset);
+  }
+}
+
+.tool {
+  @media (min-width: 60rem) {
+    margin-block-start: calc(-1 * var(--space-5)); // overlaps the band, as if laid on it
+    position: relative;
+    box-shadow: 0 1.5rem 3rem -1.5rem rgb(13 33 56 / 35%);
+  }
+}
+
+// The colours of the chosen picture come up behind it.
+.colours {
+  animation: come-up 600ms ease;
+}
+
+@keyframes come-up {
+  from {
+    opacity: 0;
+  }
+}
+
+.spread--asking {
+  @media (max-width: 59.99rem) and (min-height: 36rem) {
+    // On a phone the picture stays on screen while the visitor answers questions about it.
+    --stage-ratio: 16 / 9;
+
+    .spread__plate {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      padding-block: var(--space-3);
+    }
+  }
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.answer__evidence {
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--line);
+}
+
+.server {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-block-end: var(--space-5);
+  border-block-end: 1px solid var(--line);
+
+  p {
+    flex: 1 1 14rem;
+  }
+}
+
+.know {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-block: var(--space-8) var(--space-9);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: var(--spread-columns);
+    align-items: center;
+    gap: 0;
+  }
+}
+
+.know__side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.know__title {
+  font-size: var(--text-2xl);
+  letter-spacing: -0.01em;
+}
+
+.know__figure {
+  @media (max-width: 59.99rem) {
+    margin-inline: calc(-1 * var(--edge));
+  }
+
+  @media (min-width: 60rem) {
+    margin-inline-start: calc(-1 * var(--edge));
+  }
+}
+
+.know__picture {
+  aspect-ratio: 16 / 9;
+}
+
+.know__caption {
+  padding: var(--space-3) var(--edge) 0;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+
+  @media (min-width: 60rem) {
+    padding-inline-end: 0;
+  }
+}
+
+.know__list {
+  display: grid;
+  gap: var(--space-5);
+  max-inline-size: var(--measure);
+
+  @media (min-width: 60rem) {
+    margin-inline-start: var(--record-inset);
+  }
+}
+
+.know__note {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}

@@ -1,0 +1,69 @@
+<section #section class="gallery on-blue" [class.gallery--pinned]="pinned()" aria-labelledby="gallery-title">
+  <div class="pin">
+    <div class="glow" aria-hidden="true">
+      @for (item of items; track item.entry.slug) {
+        <app-soft-picture class="glow__one" [class.glow__one--on]="$index === current()" [file]="item.picture.file" />
+      }
+    </div>
+
+    <div class="page head">
+      <h2 id="gallery-title" class="section-title title" appArrive="rise">{{ 'landing.galleryTitle' | translate }}</h2>
+      <p class="head__text" appArrive="rise">{{ 'landing.galleryText' | translate }}</p>
+      <div class="moves">
+        <button
+          type="button"
+          class="button button--round moves__button"
+          [attr.aria-label]="'landing.galleryBack' | translate"
+          [attr.aria-disabled]="atStart()"
+          (click)="step(-1)"
+        ><app-icon name="back" /></button>
+        <button
+          type="button"
+          class="button button--round moves__button"
+          [attr.aria-label]="'landing.galleryOn' | translate"
+          [attr.aria-disabled]="atEnd()"
+          (click)="step(1)"
+        ><app-icon name="forward" /></button>
+      </div>
+    </div>
+
+    <div #strip class="strip" (focusin)="showFocused($event)" (dragstart)="$event.preventDefault()">
+      <ul class="cards">
+        @for (item of items; track item.entry.slug) {
+          <li #card class="card" [class.card--tall]="item.tall">
+            <a class="opens card__link" [routerLink]="['/heritage', item.entry.slug]" (click)="travelling.set(item.entry.slug)">
+              <span class="framed card__picture" [style.view-transition-name]="travelling() === item.entry.slug ? 'plate' : null">
+                <app-picture
+                  class="card__photo"
+                  [picture]="item.picture"
+                  [focus]="item.entry.focus"
+                  sizes="(min-width: 60rem) 46rem, 16rem"
+                  [load]="$index < fetched() ? 'later' : 'lazy'"
+                />
+                <span class="card__summary">{{ i18n.pick(item.entry.summary) }}</span>
+              </span>
+              <span class="card__name"><span class="opens__name">{{ i18n.pick(item.entry.shortName) }}</span></span>
+              <span class="card__kind">{{ 'category.' + item.entry.category | translate }}</span>
+            </a>
+          </li>
+        }
+        <li #card class="card card--tall">
+          <a class="opens card__link" routerLink="/heritage">
+            <span class="framed card__picture card__picture--all">
+              <app-picture
+                class="card__photo"
+                [picture]="wholeCollection"
+                [decorative]="true"
+                sizes="(min-width: 60rem) 46rem, 16rem"
+                [load]="items.length < fetched() ? 'later' : 'lazy'"
+              />
+              <span class="card__all">{{ 'landing.galleryAll' | translate }}</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="page"><span class="line" aria-hidden="true"><span #done class="line__done"></span></span></div>
+  </div>
+</section>

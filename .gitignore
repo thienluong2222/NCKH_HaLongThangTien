@@ -4,5 +4,6 @@ __pycache__/
 assets/
 node_modules/
 evaluation_results/
+backend/uploads/user_uploads/
 .angular/
 dist/

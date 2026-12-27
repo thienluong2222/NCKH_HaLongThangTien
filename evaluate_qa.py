@@ -594,9 +594,13 @@ class QAEvaluator:
             dict: Kết quả đánh giá
         """
         # Dùng process_video từ YOLOCSVPipeline
-        all_detections = self.yolo_pipe.process_video(
-            video_path, confidence_threshold=0.5, fps_detect=1
-        )
+        try:
+            all_detections = self.yolo_pipe.process_video(
+                video_path, confidence_threshold=0.5, fps_detect=1
+            )
+        except ValueError as error:
+            print(f"   └─ Bỏ qua: {error}")
+            return None
         
         if not all_detections:
             return None

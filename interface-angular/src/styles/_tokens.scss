@@ -1,0 +1,72 @@
+:root {
+  // Brand
+  --blue: #1f5ca9; // buttons, links, large areas; white text on it: 6.6
+  --blue-deep: #17498a; // the same, hovered
+  --sky: #00afef; // stripes only, too light for text
+  --sky-text: #0074ad; // the light blue for text: 5.2 on white
+  --on-blue: #d5e6f7; // quieter text on blue: 5.2
+
+  // Surfaces and text. Contrast is noted for white / paper / board.
+  --paper: #e9f5fc; // background of the inner pages
+  --board: #d0e5f3; // mount behind pictures
+  --sheet: #fff; // the record page, the landing page
+  --ink: #0d2138; // text: 16.2 / 14.6 / 12.5
+  --ink-soft: #475a70; // secondary text: 7.0 / 6.3 / 5.4
+  --ink-on-glow: #3b4f65; // secondary text on the colours of a photograph: 4.8 where they are darkest
+  --line: #c3d6e6; // hairlines between rows, never the only cue
+  --control: #5f7b98; // control borders: 4.4 / 3.9 / 3.4
+  --found: #f3a91c; // reserved for signs that were found
+  --error: #b3261e; // problems: 6.5 / 5.9 / 5.0
+
+  // Type. Fixed steps: most pages are a tool, so sizes do not drift with the window.
+  --font: 'Readex Pro', 'Readex Fallback', system-ui, sans-serif;
+  --font-display: 'K2D', 'K2D Fallback', system-ui, sans-serif;
+  --text-xs: 0.875rem; // 14px, the smallest size used
+  --text-sm: 0.9375rem; // 15px
+  --text-md: 1.0625rem; // 17px, body
+  --text-lg: 1.25rem; // 20px
+  --text-xl: 1.625rem; // 26px
+  --text-2xl: 2rem; // 32px, grows to 42px on wide screens
+  --text-3xl: 2.375rem; // 38px, grows to 56px on wide screens
+  --leading-display: 1.17; // stacked accents (Ễ, Ộ, Ử) need this much
+  --leading-body: 1.62;
+
+  // Space: 4px base
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+
+  --page-max: 84rem;
+  --gutter: clamp(1.125rem, 5vw, 3rem);
+  // From the window's edge to the text. Full-width bands use it as padding, so everything lines up.
+  --edge: max(var(--gutter), calc((100vw - var(--page-max)) / 2));
+  --head: 4rem; // height of the site header
+  --measure: 38rem; // about 65 characters of body text
+  --spread-columns: 7fr 5fr; // picture page and record page
+  --record-inset: 2.5rem; // where text starts on the right-hand page
+  --radius: 4px; // controls only; pictures and pages stay square
+
+  // Motion
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --time-press: 140ms;
+  --time-fast: 160ms;
+  --time-base: 240ms;
+
+  color-scheme: light;
+}
+
+@media (min-width: 60rem) {
+  :root {
+    --text-2xl: 2.625rem;
+    --text-3xl: 3.5rem;
+    --gutter: clamp(3rem, 5vw, 5rem);
+    --head: 5rem;
+  }
+}
