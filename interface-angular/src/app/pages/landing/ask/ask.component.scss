@@ -34,7 +34,7 @@
 .stage {
   @media (min-width: 60rem) {
     position: relative;
-    block-size: min(calc(100svh - var(--head)), calc(100vw / var(--ratio)));
+    block-size: min(max(calc(100svh - var(--head)), 33rem), calc(100vw / var(--ratio))); // never lower than the panel
   }
 }
 

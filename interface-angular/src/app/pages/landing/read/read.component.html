@@ -1,41 +1,66 @@
-<section #section id="how-it-works" class="read has-glow" aria-labelledby="read-title" [attr.data-step]="step()">
+<section
+  id="how-it-works"
+  class="read has-glow"
+  [class.read--turns]="mode() !== 'list'"
+  [class.read--scrolls]="mode() === 'scroll'"
+  aria-labelledby="read-title"
+  [attr.data-step]="step()"
+>
   <app-soft-picture class="glow" [file]="picture.file" />
-  <div class="page grid">
+  <div class="page">
     <h2 id="read-title" class="section-title title" tabindex="-1">{{ 'landing.readTitle' | translate }}</h2>
 
-    <div class="show">
-      <div class="shot">
-        <div class="shot__picture" [style.aspect-ratio]="ratio">
-          <app-picture class="shot__photo" [picture]="picture" sizes="(min-width: 90rem) 49rem, (min-width: 60rem) 54vw, 75vw" />
-          <span class="scan" aria-hidden="true"></span>
-          @for (sign of found; track sign.label) {
-            <app-found-sign
-              class="found"
-              [class.found--aside]="hovered() && !hovered()!.includes(sign.label)"
-              [area]="sign.area"
-              [label]="i18n.pick(sign.name)"
-            />
-          }
+    <div #track class="track">
+      <div #pin class="pin" (pointerdown)="press($event)" (pointerup)="lift($event)">
+        <div class="show">
+          <div class="shot">
+            <div class="shot__picture" [style.aspect-ratio]="ratio">
+              <app-picture class="shot__photo" [picture]="picture" sizes="(min-width: 90rem) 49rem, (min-width: 60rem) 54vw, 75vw" />
+              <span class="scan" aria-hidden="true"></span>
+              @for (sign of found; track sign.label) {
+                <app-found-sign
+                  class="found"
+                  [class.found--aside]="hovered() && !hovered()!.includes(sign.label)"
+                  [area]="sign.area"
+                  [label]="i18n.pick(sign.name)"
+                />
+              }
+            </div>
+            <p class="credit"><app-photo-credit [photo]="picture.photo" /></p>
+          </div>
+          <div class="sum" role="group" [attr.aria-label]="'landing.sumOf' | translate: { name: i18n.pick(tradition.name) }">
+            <ul>
+              @for (rule of ruleTexts(); track $index) {
+                <li class="rule" (mouseenter)="hovered.set(rule.either)" (mouseleave)="hovered.set(null)"><span>{{ rule.text }}</span>&ngsp;<b class="rule__weight">{{ rule.weight }}</b></li>
+              }
+            </ul>
+            <app-score-ruler class="ruler" [score]="score()" />
+          </div>
         </div>
-        <p class="credit"><app-photo-credit [photo]="picture.photo" /></p>
-      </div>
-      <div class="sum" role="group" [attr.aria-label]="'landing.sumOf' | translate: { name: i18n.pick(tradition.name) }">
-        <ul>
-          @for (rule of ruleTexts(); track $index) {
-            <li class="rule" (mouseenter)="hovered.set(rule.either)" (mouseleave)="hovered.set(null)"><span>{{ rule.text }}</span>&ngsp;<b class="rule__weight">{{ rule.weight }}</b></li>
+
+        <div class="panel">
+          @if (mode() !== 'list') {
+            <div class="names" role="group" aria-labelledby="read-title">
+              @for (step of steps; track step) {
+                <button type="button" class="names__item" [attr.aria-current]="$index === turned() ? 'step' : null" (click)="go($index)">
+                  {{ 'landing.' + step + 'Name' | translate }}
+                </button>
+              }
+            </div>
           }
-        </ul>
-        <app-score-ruler class="ruler" [score]="score()" />
+          <ol class="steps">
+            @for (step of steps; track step) {
+              <li class="step" [class.step--past]="$index < turned()" [class.step--next]="$index > turned()">
+                <div class="step__inner">
+                  <h3 class="step__title">{{ 'landing.' + step + 'Title' | translate }}</h3>
+                  <p>{{ 'landing.' + step + 'Text' | translate }}</p>
+                </div>
+              </li>
+            }
+            <li #fold class="fold" role="presentation" aria-hidden="true"></li>
+          </ol>
+        </div>
       </div>
     </div>
-
-    <ol class="steps">
-      @for (step of steps; track step) {
-        <li class="step">
-          <h3 #heading class="step__title">{{ 'landing.' + step + 'Title' | translate }}</h3>
-          <p>{{ 'landing.' + step + 'Text' | translate }}</p>
-        </li>
-      }
-    </ol>
   </div>
 </section>

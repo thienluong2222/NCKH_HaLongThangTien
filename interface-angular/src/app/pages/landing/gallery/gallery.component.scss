@@ -48,8 +48,12 @@
   gap: var(--space-3) clamp(1.5rem, 4vw, 4rem);
 
   @media (min-width: 60rem) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
+  }
+
+  @media (min-width: 75rem) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
   }
 }
 
@@ -60,6 +64,11 @@
 .moves {
   display: flex;
   gap: var(--space-2);
+
+  // Too narrow for three columns: the text goes below the title, the buttons stay on the right.
+  @media (min-width: 60rem) and (max-width: 74.99rem) {
+    grid-area: 1 / 2 / span 2;
+  }
 }
 
 .moves__button {

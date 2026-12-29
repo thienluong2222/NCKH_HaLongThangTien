@@ -1,6 +1,9 @@
 @use '../../../../styles/mixins' as *;
 
+// Read by read.component.ts: the turning edge takes as long as the cut between the texts.
 .read {
+  --turn: 900ms;
+  overflow-x: clip;
   padding-block: var(--room) clamp(3rem, 6vw, 5rem);
   background: var(--paper);
 }
@@ -11,25 +14,49 @@
   mask-image: linear-gradient(200deg, transparent 18%, #000 62%, transparent 96%);
 }
 
-.grid {
-  @media (min-width: 60rem) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: clamp(2rem, 5vw, 5rem);
-  }
-}
-
 .title {
-  grid-column: 1 / -1;
   margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.show {
+// Where scrolling turns the pages, picture and text stay in the middle of the window for a while.
+.read--scrolls .track::after {
+  content: '';
+  display: block;
+  block-size: 120svh; // a good third of the window for each step
+}
+
+.pin {
+  scroll-margin-block-start: var(--head); // also tells read.component.ts how high the header is
+  display: grid;
+  gap: 1.25rem;
+
   @media (min-width: 60rem) {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  .read--turns & {
+    touch-action: pan-y pinch-zoom; // sideways is for turning the page
+  }
+
+  .read--scrolls & {
     position: sticky;
-    inset-block-start: calc(var(--head) + 1.25rem);
-    align-self: start;
-    inline-size: min(54vw, 48.5rem, calc((100svh - var(--head) - 18rem) * 1.5)); // the page stops growing, so does this
+    inset-block-start: calc(var(--head) + (100svh - var(--head) - var(--high)) / 2);
+  }
+}
+
+// As large as the window allows with the score below it, and on phones the text as well.
+.show {
+  @media (max-width: 59.99rem) {
+    .read--turns & {
+      inline-size: clamp(min(100%, 17rem), calc((100svh - var(--head) - 25.5rem) * 1.5), 100%);
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    inline-size: clamp(26rem, calc((100svh - var(--head) - 18rem) * 1.5), min(54vw, 48.5rem));
   }
 }
 
@@ -70,8 +97,8 @@
 .credit {
   inset-inline-end: 0;
 
-  // On phones it would cover the frame around the palanquin.
-  @media (max-width: 59.99rem) {
+  // On very narrow screens it would cover the frame around the palanquin.
+  @media (max-width: 22.49rem) {
     --underline: var(--control);
     position: static;
     padding: 0.7rem var(--inset) 0;
@@ -137,36 +164,163 @@
   margin-block-start: var(--space-3);
 }
 
-.steps {
-  @media (max-width: 59.99rem) {
-    display: grid;
-    gap: 1.75rem;
-    margin-block-start: 2.25rem;
-  }
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(1.25rem, 2.4vw, 2rem);
+  margin-block-end: clamp(0.5rem, 2vw, 1.75rem);
 }
 
-.step {
-  p {
-    max-inline-size: 30rem;
-    margin-block-start: var(--space-3);
-    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+.names__item {
+  position: relative;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-on-glow);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color var(--time-fast) ease;
+
+  @include hover {
+    color: var(--blue);
   }
 
-  @media (min-width: 60rem) {
-    min-block-size: 72svh;
-    padding-block-start: 24svh;
-    color: var(--ink-on-glow);
-    transition: color 300ms ease;
+  // Under the page on top.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0.3rem;
+    block-size: 3px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform var(--time-base) var(--ease-out);
+  }
 
-    &:first-child {
-      min-block-size: 58svh;
-      padding-block-start: 12svh;
+  &[aria-current] {
+    color: var(--ink);
+
+    &::after {
+      transform: none;
     }
   }
 }
 
+.steps {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+}
+
+.step p {
+  max-inline-size: 34rem;
+  margin-block-start: var(--space-3);
+  font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
+}
+
 .step__title {
-  font-size: clamp(1.625rem, 2.6vw, 2.375rem);
+  font-size: clamp(1.625rem, 3.2vw, 3rem);
+  line-height: 1.2;
+}
+
+// The three pages lie on top of each other. A slanted line runs across them, from right to left when it goes on:
+// what is right of it belongs to the next page. Both pages are cut along the same line, with room for the edge between them, so neither needs a ground.
+.read--turns {
+  .step,
+  .fold {
+    grid-area: 1 / 1;
+  }
+
+  .step {
+    clip-path: polygon(calc(-12% + 1.25rem) 0, calc(152% - 1.25rem) 0, calc(112% - 1.25rem) 100%, calc(-52% + 1.25rem) 100%);
+    transition: clip-path var(--turn) var(--ease-in-out);
+  }
+
+  .step--past {
+    clip-path: polygon(calc(-12% + 1.25rem) 0, calc(-12% - 1.25rem) 0, calc(-52% - 1.25rem) 100%, calc(-52% + 1.25rem) 100%);
+  }
+
+  .step--next {
+    clip-path: polygon(calc(152% + 1.25rem) 0, calc(152% - 1.25rem) 0, calc(112% - 1.25rem) 100%, calc(112% + 1.25rem) 100%);
+  }
+
+  // The text gives way a little, as if pulled along.
+  .step__inner {
+    transition: transform var(--turn) var(--ease-in-out);
+  }
+
+  .step--past .step__inner {
+    transform: translateX(-2.5rem);
+  }
+
+  .step--next .step__inner {
+    transform: translateX(2.5rem);
+  }
+}
+
+.fold {
+  background: var(--sky);
+  opacity: 0;
+  pointer-events: none;
+
+  .read:not(.read--turns) & {
+    display: none;
+  }
+}
+
+// Phones that show their address bar: smaller, so that picture, score and text still fit one window.
+@media (max-width: 59.99rem) and (max-height: 50rem) {
+  .read--turns {
+    .pin {
+      gap: 0.5rem;
+    }
+
+    .show {
+      --inset: 1rem;
+      inline-size: 100%;
+      padding-block-start: 0.5rem;
+      background: var(--sheet);
+    }
+
+    .shot {
+      inline-size: clamp(15.5rem, calc((100svh - var(--head) - 26rem) * 1.5), 100% - 1rem);
+      margin-inline: auto;
+    }
+
+    .sum {
+      padding-block: 0.4rem 0;
+    }
+
+    .rule {
+      padding-block: 0.1rem;
+      font-size: 0.875rem;
+    }
+
+    .rule__weight {
+      font-size: 1rem;
+    }
+
+    .ruler {
+      margin-block-start: 0.4rem;
+    }
+
+    .names {
+      margin-block-end: 0;
+    }
+
+    .step__title {
+      font-size: 1.375rem;
+    }
+
+    .step p {
+      margin-block-start: 0.4rem;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+  }
 }
 
 // What each step brings: frames, then rules, then the score.
@@ -190,15 +344,12 @@
   opacity: 0.25;
 }
 
-.sum,
-.rule,
-.ruler {
-  transition:
-    opacity 320ms ease,
-    transform 420ms var(--ease-out);
+.rule {
+  transition: opacity 320ms ease;
 }
 
-.rule:nth-child(2) {
+.rule:nth-child(2),
+.rule:nth-child(2)::before {
   transition-delay: 90ms;
 }
 
@@ -209,20 +360,14 @@
   }
 }
 
+// The rules wait below the picture until it is their turn, then light up one after the other.
 .read[data-step='0'],
 .read[data-step='1'] {
-  .sum {
-    opacity: 0;
-  }
-
   .rule {
-    opacity: 0;
-    transform: translateY(0.6rem);
+    opacity: 0.7;
   }
 }
 
-.read[data-step='1'] .step:nth-child(1),
-.read[data-step='2'] .step:nth-child(2),
-.read[data-step='3'] .step:nth-child(3) {
-  color: var(--ink);
+.read[data-step='2'] .rule::before {
+  transform: none;
 }
