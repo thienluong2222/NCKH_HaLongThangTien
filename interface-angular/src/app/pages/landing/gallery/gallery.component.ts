@@ -115,7 +115,9 @@ export class GalleryComponent {
   }
 
   private measure(): void {
-    const pinned = canFollowScroll() && matchMedia('(min-width: 60rem) and (min-height: 42rem)').matches;
+    // In a window taller than it is wide, the pinned section would be mostly empty. There the strip is swiped, as on phones.
+    const pinned =
+      canFollowScroll() && matchMedia('(min-width: 60rem) and (min-height: 42rem) and (min-aspect-ratio: 1/1)').matches;
     if (pinned !== this.pinned()) {
       this.section().nativeElement.classList.toggle('gallery--pinned', pinned); // the sizes below depend on it
       this.pinned.set(pinned);

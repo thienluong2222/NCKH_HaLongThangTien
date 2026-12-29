@@ -94,6 +94,7 @@
   }
 
   @media (min-width: 60rem) {
+    align-self: center; // on narrower windows the text beside it is much longer
     margin-inline-start: calc(-1 * var(--edge));
   }
 }
