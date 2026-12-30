@@ -9,6 +9,7 @@ import {
   inject,
   signal,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { PhotoCreditComponent } from '../../../components/photo-credit/photo-credit.component';
@@ -27,8 +28,18 @@ import { ScoreRulerComponent } from '../score-ruler.component';
 /** Frames, rules, score. With step 0 the picture is still untouched. */
 const STEPS = ['find', 'compare', 'score'];
 
-/** How long a page takes to turn. The styles use the same time. */
+/** How long a page takes to turn. */
 const TURN = 900;
+
+/** How much faster a turn ends when the visitor already wants another page. */
+const HURRY = 3;
+
+/** A turn under way: the page that goes, the page that comes, and everything that moves for it. */
+interface Turn {
+  from: number;
+  to: number;
+  parts: Animation[];
+}
 
 /**
  * How a picture is read, in three steps. The text beside the picture turns like a page, along a slanted edge,
@@ -59,6 +70,7 @@ export class ReadComponent {
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');
   private readonly pin = viewChild.required<ElementRef<HTMLElement>>('pin');
   private readonly fold = viewChild.required<ElementRef<HTMLElement>>('fold');
+  private readonly leaves = viewChildren<ElementRef<HTMLElement>>('leaf');
 
   readonly steps = STEPS;
   readonly picture = READING.picture;
@@ -67,12 +79,16 @@ export class ReadComponent {
   /** The signs of the rule under the mouse; the other frames step back. */
   readonly hovered = signal<string[] | null>(null);
   readonly step = signal(STEPS.length);
-  /** The page on top, from 0. */
+  /** The page the visitor wants to see, from 0. */
   readonly turned = computed(() => Math.max(0, this.step() - 1));
+  /** The page that lies open. Follows turned() as soon as the turn is over. */
+  readonly open = signal(STEPS.length - 1);
   readonly mode = signal<'list' | 'hand' | 'scroll'>('list');
   /** Where a finger went down. */
   private from: { x: number; y: number } | null = null;
-  private folding?: Animation;
+  private turning?: Turn;
+  /** Set while a button scrolls to its page, so that the pages in between stay closed. */
+  private aim?: ReturnType<typeof setTimeout>;
   private readonly result = scoreFor(READING.rules.map((rule) => rule.weight));
   readonly score = computed(() => (this.step() === STEPS.length ? this.result : STARTING_SCORE));
   readonly tradition = heritageBySlug(READING.slug)!;
@@ -103,6 +119,8 @@ export class ReadComponent {
         removeEventListener('resize', measure);
         removeEventListener('scroll', update);
         still.removeEventListener('change', measure);
+        clearTimeout(this.aim);
+        this.stop();
       });
       measure();
     });
@@ -117,6 +135,8 @@ export class ReadComponent {
     }
     const { top, distance } = this.travel();
     const middle = (distance * (page + 0.5)) / STEPS.length;
+    this.show(page + 1);
+    this.hold();
     scrollTo({ top: scrollY + top + middle, behavior: scrollBehavior() });
   }
 
@@ -133,7 +153,17 @@ export class ReadComponent {
     if (Math.abs(across) > 40 && Math.abs(across) > 1.5 * Math.abs(down)) this.go(this.turned() - Math.sign(across));
   }
 
+  /** Until the page has stopped scrolling. */
+  private hold(): void {
+    clearTimeout(this.aim);
+    this.aim = setTimeout(() => {
+      this.aim = undefined;
+      this.update();
+    }, 250);
+  }
+
   private measure(): void {
+    const before = this.mode();
     let mode: 'list' | 'hand' | 'scroll' = 'list';
     if (!prefersStillness()) {
       if (this.mode() === 'list') {
@@ -151,6 +181,7 @@ export class ReadComponent {
       this.changes.detectChanges();
     }
     this.update();
+    if (before === 'list' || mode === 'list') this.settle();
   }
 
   /** How far the page still has to scroll until the picture stays in place, and for how long it then stays. */
@@ -162,6 +193,10 @@ export class ReadComponent {
   }
 
   private update(): void {
+    if (this.aim !== undefined && this.mode() === 'scroll') {
+      this.hold();
+      return;
+    }
     if (this.mode() === 'list') {
       this.show(STEPS.length);
       return;
@@ -179,21 +214,66 @@ export class ReadComponent {
   }
 
   private show(step: number): void {
-    const before = this.turned();
     if (step === this.step()) return;
     this.step.set(step);
     this.changes.detectChanges();
-    if (this.mode() !== 'list' && this.turned() !== before) this.turn(this.turned() > before);
+    if (this.mode() !== 'list') this.turn();
   }
 
-  /** The edge of the page runs along with the cut between the two texts. */
-  private turn(forward: boolean): void {
-    const edge = (at: number) =>
-      `polygon(calc(${at + 20}% - 5px) 0, calc(${at + 20}% + 5px) 0, calc(${at - 20}% + 5px) 100%, calc(${at - 20}% - 5px) 100%)`;
-    this.folding?.cancel();
-    this.folding = this.fold().nativeElement.animate(
-      { clipPath: [edge(132), edge(-32)], opacity: [1, 1] },
-      { duration: TURN, easing: EASE_IN_OUT, direction: forward ? 'normal' : 'reverse' },
-    );
+  /**
+   * Turns to the page the visitor wants. Only ever two pages at a time, on one clock: a turn that is no longer wanted
+   * runs back, and one that is overtaken ends sooner before the next begins.
+   */
+  private turn(): void {
+    const wanted = this.turned();
+    const turning = this.turning;
+    if (turning) {
+      if (wanted === turning.from) [turning.from, turning.to] = [turning.to, turning.from];
+      const speed = (turning.to > turning.from ? 1 : -1) * (wanted === turning.to ? 1 : HURRY);
+      turning.parts.forEach((part) => part.updatePlaybackRate(speed));
+      return;
+    }
+    const from = this.open();
+    if (wanted === from) return;
+
+    // Always played as if going on: the lower page on the left of the cut, the higher one on the right.
+    const leaves = this.leaves().map((leaf) => leaf.nativeElement);
+    const left = leaves[Math.min(from, wanted)];
+    const right = leaves[Math.max(from, wanted)];
+    const timing = { duration: TURN, easing: EASE_IN_OUT, fill: 'both' } as const;
+    const cut = (page: Element, shape: (at: number) => string) =>
+      page.animate({ clipPath: [shape(132), shape(-32)], opacity: [1, 1] }, timing);
+    const pull = (page: Element, start: string, end: string) =>
+      page.firstElementChild!.animate({ transform: [`translateX(${start})`, `translateX(${end})`] }, timing);
+    const parts = [
+      cut(left, (at) => `polygon(-50vw 0, calc(${at + 20}% - 1.25rem) 0, calc(${at - 20}% - 1.25rem) 100%, -50vw 100%)`),
+      cut(right, (at) => `polygon(calc(${at + 20}% + 1.25rem) 0, 200vw 0, 200vw 100%, calc(${at - 20}% + 1.25rem) 100%)`),
+      cut(
+        this.fold().nativeElement,
+        (at) =>
+          `polygon(calc(${at + 20}% - 5px) 0, calc(${at + 20}% + 5px) 0, calc(${at - 20}% + 5px) 100%, calc(${at - 20}% - 5px) 100%)`,
+      ),
+      // The text gives way a little, as if pulled along.
+      pull(left, '0rem', '-2.5rem'),
+      pull(right, '2.5rem', '0rem'),
+    ];
+    if (wanted < from) parts.forEach((part) => part.reverse());
+    this.turning = { from, to: wanted, parts };
+    parts[0].onfinish = () => {
+      this.settle(this.turning?.to);
+      this.turn();
+    };
+  }
+
+  /** Lays a page open without turning. */
+  private settle(page = this.turned()): void {
+    this.open.set(page);
+    this.changes.detectChanges();
+    this.stop();
+  }
+
+  private stop(): void {
+    this.turning?.parts.forEach((part) => part.cancel());
+    this.turning = undefined;
   }
 }

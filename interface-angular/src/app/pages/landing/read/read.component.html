@@ -50,7 +50,7 @@
           }
           <ol class="steps">
             @for (step of steps; track step) {
-              <li class="step" [class.step--past]="$index < turned()" [class.step--next]="$index > turned()">
+              <li #leaf class="step" [class.step--open]="$index === open()">
                 <div class="step__inner">
                   <h3 class="step__title">{{ 'landing.' + step + 'Title' | translate }}</h3>
                   <p>{{ 'landing.' + step + 'Text' | translate }}</p>
