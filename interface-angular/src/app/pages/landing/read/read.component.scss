@@ -1,8 +1,6 @@
 @use '../../../../styles/mixins' as *;
 
-// Read by read.component.ts: the turning edge takes as long as the cut between the texts.
 .read {
-  --turn: 900ms;
   overflow-x: clip;
   padding-block: var(--room) clamp(3rem, 6vw, 5rem);
   background: var(--paper);
@@ -226,38 +224,18 @@
   line-height: 1.2;
 }
 
-// The three pages lie on top of each other. A slanted line runs across them, from right to left when it goes on:
-// what is right of it belongs to the next page. Both pages are cut along the same line, with room for the edge between them, so neither needs a ground.
+// The pages lie on top of each other and only the open one shows. While one turns, read.component.ts cuts the two pages
+// it concerns along a slanted line, with room for the edge between them, so neither needs a ground.
+// Closed pages are see-through rather than hidden, so that screen readers still find all three steps.
 .read--turns {
   .step,
   .fold {
     grid-area: 1 / 1;
   }
 
-  .step {
-    clip-path: polygon(calc(-12% + 1.25rem) 0, calc(152% - 1.25rem) 0, calc(112% - 1.25rem) 100%, calc(-52% + 1.25rem) 100%);
-    transition: clip-path var(--turn) var(--ease-in-out);
-  }
-
-  .step--past {
-    clip-path: polygon(calc(-12% + 1.25rem) 0, calc(-12% - 1.25rem) 0, calc(-52% - 1.25rem) 100%, calc(-52% + 1.25rem) 100%);
-  }
-
-  .step--next {
-    clip-path: polygon(calc(152% + 1.25rem) 0, calc(152% - 1.25rem) 0, calc(112% - 1.25rem) 100%, calc(112% + 1.25rem) 100%);
-  }
-
-  // The text gives way a little, as if pulled along.
-  .step__inner {
-    transition: transform var(--turn) var(--ease-in-out);
-  }
-
-  .step--past .step__inner {
-    transform: translateX(-2.5rem);
-  }
-
-  .step--next .step__inner {
-    transform: translateX(2.5rem);
+  .step:not(.step--open) {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
